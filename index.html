@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>顶石中文 - Capstone Chinese (HSK 7-9)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        zh: ['"Noto Sans SC"', 'sans-serif'],
+                    },
+                    colors: {
+                        teal: { 50: '#F5FCFB', 100: '#EAF8F5', 200: '#DCEEEA', 500: '#3BB29D', 600: '#2A9A86', 700: '#207C6B', 800: '#156052' },
+                        ink: { 50: '#F8F9FA', 100: '#F1F3F5', 200: '#E9ECEF', 400: '#CED4DA', 500: '#ADB5BD', 600: '#868E96', 700: '#495057', 900: '#212529' },
+                        surface: '#FCFDFD'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #FCFDFD; color: #212529; overflow: hidden; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CED4DA; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ADB5BD; }
+
+        .text-content p {
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 1.15rem;
+            line-height: 2;
+            color: #212529;
+            margin-bottom: 1.25rem;
+            text-indent: 2em;
+            text-align: justify;
+        }
+
+        ruby { ruby-align: center; ruby-position: over; }
+        rt {
+            font-family: 'Inter', sans-serif; font-size: 0.65rem; color: #2A9A86;
+            font-weight: 500; user-select: none; line-height: 1; opacity: 0; transition: opacity 0.3s;
+        }
+        .mode-learning rt { opacity: 1; }
+        .mode-reading ruby { ruby-position: under; }
+        .mode-reading rt { display: none; }
+
+        .highlight-word {
+            color: #2A9A86; font-weight: 600; border-bottom: 1px dashed #2A9A86;
+            cursor: pointer; padding-bottom: 2px; transition: all 0.2s;
+        }
+        .highlight-word:hover { background-color: #EAF8F5; }
+
+        .blur-reveal { transition: all 0.3s ease; }
+        .mode-review .blur-reveal:not(.revealed) {
+            color: transparent !important; text-shadow: 0 0 10px rgba(33, 37, 41, 0.4);
+            background-color: #EAF8F5; border-radius: 4px; cursor: pointer; user-select: none;
+        }
+        .mode-review .blur-reveal:not(.revealed):hover {
+            text-shadow: 0 0 6px rgba(33, 37, 41, 0.5); background-color: #DCEEEA;
+        }
+        
+        /* Table Styles for Text Content */
+        .text-content table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-family: 'Noto Sans SC', sans-serif; font-size: 1rem; }
+        .text-content th { background-color: #EAF8F5; color: #207C6B; font-weight: 700; padding: 12px; border: 1px solid #CED4DA; text-align: left; }
+        .text-content td { padding: 12px; border: 1px solid #CED4DA; vertical-align: top; color: #495057; }
+        .text-content tr:nth-child(even) { background-color: #F8F9FA; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- DATA SCHEMA FOR UNIT 5 ---
+        const database = {
+            courseMetadata: { title: "顶石中文 - Capstone Chinese", level: "HSK 7-9" },
+            units: [
+                {
+                    id: "u5", title: "第5单元 家庭篇",
+                    lessons: [
+                        {
+                            id: "u5-l1", title: "课文一：对家暴必须“零容忍”",
+                            sections: [
+                                {
+                                    id: "u5-l1-s1", type: "pre-reading", title: "课前思考 (Khởi động)", icon: "lightbulb",
+                                    content: [
+                                        "1. 你接触过家暴的相关案例吗？",
+                                        "2. 你觉得什么样的行为算家暴？",
+                                        "3. 你觉得家暴会对一个家庭产生什么危害？"
+                                    ]
+                                },
+                                {
+                                    id: "u5-l1-s2", type: "text", title: "课文正文 (Bài khóa)", icon: "book-open-text",
+                                    content: `
+                                        <h2 class="text-2xl font-bold font-zh mb-8 text-ink-900 text-center !indent-0">对家暴必须“零容忍”</h2>
+                                        <p>近年来，一些恶性<ruby class='highlight-word' data-word='家暴'>家暴<rt>jiābào</rt></ruby>事件时有发生，<ruby class='highlight-word' data-word='牵动'>牵动<rt>qiāndòng</rt></ruby>着社会公众的心。家庭暴力，挑战道德和文明的底线，让许多家庭因此<ruby class='highlight-word' data-word='坠入'>坠入<rt>zhuìrù</rt></ruby><ruby class='highlight-word' data-word='深渊'>深渊<rt>shēnyuān</rt></ruby>。</p>
+                                        <p>“我被家暴了，过去的半年我仿佛活在<ruby class='highlight-word' data-word='噩梦'>噩梦<rt>èmèng</rt></ruby>里，关于家暴的这一切，我必须说出来！”在联合国确立的“国际消除家庭暴力日”当天，一名<ruby class='highlight-word' data-word='博主'>博主<rt>bózhǔ</rt></ruby>发布的一段视频登上了热搜榜。视频中，该博主讲述了自己恋爱一年来五次被家暴的经历，并附上了在电梯间里面遭到殴打的影像记录。</p>
+                                        <p>“姐姐告他！不能忍”，网友的<ruby class='highlight-word' data-word='声援'>声援<rt>shēngyuán</rt></ruby>不少，但也有人问，第一次被打为什么不分手呢？事实上，亲密关系中，很难做到如此理性的<ruby class='highlight-word' data-word='决断'>决断<rt>juéduàn</rt></ruby>，毕竟人都有弱点，心软和宽容之间并没有特别明确的界线。现实中家庭暴力的存在有着复杂的原因，这背后往往是不平等的社会经济关系，比方说老人因为年迈离不开子女的<ruby class='highlight-word' data-word='赡养'>赡养<rt>shànyǎng</rt></ruby>与照顾，一些妻子由于全身心投入家庭使得育娃需要依赖丈夫的收入，孩子们也因为幼小需要父母长辈提供养育资源，在这些情况下，受害者往往难以“<ruby class='highlight-word' data-word='直起腰杆'>直起腰杆<rt>zhíqǐ yāogǎn</rt></ruby>”，<ruby class='highlight-word' data-word='理直气壮'>理直气壮<rt>lǐzhí-qìzhuàng</rt></ruby>地寻求法律的保护，维护自己的合法权益。</p>
+                                        <p>在舆论的关注下，<ruby class='highlight-word' data-word='施暴'>施暴<rt>shībào</rt></ruby>者已被当地警方行政拘留二十日，并被处以罚款。当地法院也对该博主发出人身安全保护令。相比之下，对那些没有关注度甚至没有收入的家暴受害者来说，如何摆脱施暴者的毒手，走出家庭暴力的阴影，依然是不得不正视的社会问题。据统计，我国有24.7%的家庭存在不同形式的家庭暴力，绝大多数受害者为妇女、儿童、老人等，妇联系统每年受理4到5万件家暴投诉。数字背后是一个个生活在暴力阴影下的受害者，和一个个令人<ruby class='highlight-word' data-word='唏嘘'>唏嘘<rt>xīxū</rt></ruby>的家庭悲剧，而如此恶劣的原生家庭对下一代来说更是<ruby class='highlight-word' data-word='后患无穷'>后患无穷<rt>hòuhuàn-wúqióng</rt></ruby>。</p>
+                                        <p>对弱者最有力的支持便是法律。2016年3月1日，我国《反家庭暴力法》正式<ruby class='highlight-word' data-word='施行'>施行<rt>shīxíng</rt></ruby>，打通了公权力干预家庭暴力的渠道，强调了对家暴“零容忍”的原则，<ruby class='highlight-word' data-word='进而'>进而<rt>jìn'ér</rt></ruby>向社会<ruby class='highlight-word' data-word='阐明'>阐明<rt>chǎnmíng</rt></ruby>：家庭暴力不是个人私事而是社会公害；不是一般的家庭纠纷，而是违法犯罪，是对家庭成员权利极为严重的侵犯。</p>
+                                        <p>调查显示，女性被家暴35次之后，才会选择报警，报警率不到10%，这是因为在很多人的意识中“<ruby class='highlight-word' data-word='家丑不可外扬'>家丑不可外扬<rt>jiā chǒu bù kě wài yáng</rt></ruby>”，她们宁愿<ruby class='highlight-word' data-word='忍气吞声'>忍气吞声<rt>rěnqì-tūnshēng</rt></ruby>，也不会<ruby class='highlight-word' data-word='公之于众'>公之于众<rt>gōngzhī-yúzhòng</rt></ruby>。当然，不少地方“<ruby class='highlight-word' data-word='清官难断家务事'>清官难断家务事<rt>qīng guān nán duàn jiā wù shì</rt></ruby>”的传统观念<ruby class='highlight-word' data-word='根深蒂固'>根深蒂固<rt>gēnshēn-dìgù</rt></ruby>，此外，救济渠道不通畅，对家暴受害者的求助不能给予及时有效的反馈与干预，这些都是造成“沉默的大多数”的原因。</p>
+                                        <p>对家暴沉默的旁观者看似无辜，实则纵容犯罪，不再沉默是必须<ruby class='highlight-word' data-word='迈出'>迈出<rt>màichū</rt></ruby>的第一步。在这起事件中令人感动的是，施暴者的两位前妻、两位朋友和一位学生也为受害者发了声。这位勇敢的女学生在镜头中说：“我不能再<ruby class='highlight-word' data-word='装聋作哑'>装聋作哑<rt>zhuānglóng-zuòyǎ</rt></ruby>……受害者保持沉默，周围的人<ruby class='highlight-word' data-word='熟视无睹'>熟视无睹<rt>shúshì-wúdǔ</rt></ruby>，就是助长了这种人的暴行，受害者及时报警才是正确的应对。”不过，面对施暴者的威胁，谁来保护站出来的人？如何让施暴者得到应有的惩罚？首先家暴目击者进行力所能及的劝阻或者及时报案，帮助受害者打破沉默，形成对家暴“零容忍”的社会氛围；同时，加大对于受害者的舆论支持、提供法律帮助以及开展及时的心理疏导等也是非常必要的。只有进一步加大法律制度的保障，降低受害者的<ruby class='highlight-word' data-word='维权'>维权<rt>wéiquán</rt></ruby>成本，<ruby class='highlight-word' data-word='凝聚'>凝聚<rt>níngjù</rt></ruby>更广泛的社会共识，在机制上形成合力，才能筑起反对家庭暴力的坚固防线。</p>
+                                    `
+                                },
+                                {
+                                    id: "u5-l1-s3", type: "vocabulary", title: "核心词汇与成语 (Từ vựng & Thành ngữ)", icon: "translate",
+                                    items: [
+                                        { word: "家暴", pinyin: "jiābào", type: "danh từ", meaning_vi: "bạo lực gia đình", meaning_zh: "家庭暴力。", usage: "遭受家暴 (chịu đựng bạo lực gia đình).", nuance: "Từ viết tắt phổ biến trên truyền thông.", examples: [{ zh: "一些恶性家暴事件时有发生。", vi: "Một số vụ bạo lực gia đình ác tính thỉnh thoảng lại xảy ra.", py: "Yìxiē èxìng jiābào shìjiàn shí yǒu fāshēng." }] },
+                                        { word: "牵动", pinyin: "qiāndòng", type: "động từ", meaning_vi: "gây chấn động, ảnh hưởng (đến cảm xúc)", meaning_zh: "某事让人的思想、感情发生变化，往往会引发担忧。", usage: "牵动社会公众的心 (gây chấn động dư luận).", nuance: "Trang trọng, thể hiện sự quan tâm rộng rãi.", examples: [{ zh: "这些事件牵动着社会公众的心。", vi: "Những sự kiện này làm chấn động trái tâm can của công chúng.", py: "Zhèxiē shìjiàn qiāndòng zhe shèhuì gōngzhòng de xīn." }] },
+                                        { word: "坠入", pinyin: "zhuìrù", type: "động từ", meaning_vi: "rơi vào, rơi xuống", meaning_zh: "深深地陷入到某种境地里面，没办法出来。", usage: "坠入深渊 (rơi vào vực thẳm), 坠入爱河 (rơi vào lưới tình).", nuance: "Mức độ sâu, không thể thoát ra.", examples: [{ zh: "让许多家庭因此坠入深渊。", vi: "Khiến nhiều gia đình vì thế mà rơi vào vực thẳm.", py: "Ràng xǔduō jiātíng yīncǐ zhuìrù shēnyuān." }] },
+                                        { word: "深渊", pinyin: "shēnyuān", type: "danh từ", meaning_vi: "vực thẳm", meaning_zh: "很深的水潭。比喻危险或困苦的境地。", usage: "坠入深渊 (rơi vào vực thẳm).", nuance: "Nghĩa bóng: hoàn cảnh cực kỳ tuyệt vọng.", examples: [{ zh: "让许多家庭因此坠入深渊。", vi: "Khiến nhiều gia đình vì thế mà rơi vào vực thẳm.", py: "Ràng xǔduō jiātíng yīncǐ zhuìrù shēnyuān." }] },
+                                        { word: "噩梦", pinyin: "èmèng", type: "danh từ", meaning_vi: "cơn ác mộng", meaning_zh: "可怕的梦。", usage: "活在噩梦里 (sống trong cơn ác mộng).", nuance: "Sự việc vô cùng đáng sợ.", examples: [{ zh: "过去的半年我仿佛活在噩梦里。", vi: "Nửa năm qua tôi cứ như sống trong cơn ác mộng.", py: "Guòqù de bàn nián wǒ fǎngfú huó zài èmèng lǐ." }] },
+                                        { word: "声援", pinyin: "shēngyuán", type: "động từ", meaning_vi: "lên tiếng ủng hộ", meaning_zh: "公开发表声明，给予支持。", usage: "网友的声援 (sự lên tiếng ủng hộ của dân mạng).", nuance: "Hành động ủng hộ bằng dư luận, tiếng nói.", examples: [{ zh: "网友的声援不少。", vi: "Có không ít sự lên tiếng ủng hộ của cư dân mạng.", py: "Wǎngyǒu de shēngyuán bù shǎo." }] },
+                                        { word: "决断", pinyin: "juéduàn", type: "động/danh từ", meaning_vi: "quyết đoán, đưa ra quyết định", meaning_zh: "拿出主意；做出决定。", usage: "理性的决断 (sự quyết đoán lý trí).", nuance: "Hành động dứt khoát.", examples: [{ zh: "亲密关系中，很难做到如此理性的决断。", vi: "Trong mối quan hệ thân mật, rất khó làm được sự quyết đoán lý trí như vậy.", py: "Qīnmì guānxì zhōng, hěn nán zuòdào rúcǐ lǐxìng de juéduàn." }] },
+                                        { word: "赡养", pinyin: "shànyǎng", type: "động từ", meaning_vi: "phụng dưỡng, chăm sóc (người già)", meaning_zh: "成年子女对父母或晚辈对长辈在物质上帮助和生活上照顾。", usage: "赡养老人 (phụng dưỡng người già).", nuance: "Từ vựng luật pháp/đạo đức.", examples: [{ zh: "老人因为年迈离不开子女的赡养与照顾。", vi: "Người già vì tuổi cao sức yếu không thể thiếu sự phụng dưỡng và chăm sóc của con cái.", py: "Lǎorén yīnwèi niánmài líbùkāi zǐnǚ de shànyǎng yǔ zhàogù." }] },
+                                        { word: "施暴", pinyin: "shībào", type: "động từ", meaning_vi: "thi hành bạo lực, dùng bạo lực", meaning_zh: "采取暴力行动。", usage: "施暴者 (kẻ bạo hành).", nuance: "Hành động tàn ác, phạm pháp.", examples: [{ zh: "施暴者已被当地警方行政拘留。", vi: "Kẻ bạo hành đã bị cảnh sát địa phương giam giữ hành chính.", py: "Shībàozhě yǐ bèi dāngdì jǐngfāng xíngzhèng jūliú." }] },
+                                        { word: "唏嘘", pinyin: "xīxū", type: "động từ", meaning_vi: "thở dài, xót xa", meaning_zh: "叹息。", usage: "令人唏嘘 (khiến người ta xót xa thở dài).", nuance: "Thể hiện sự đồng cảm, tiếc nuối sâu sắc.", examples: [{ zh: "和一个个令人唏嘘的家庭悲剧。", vi: "Và từng bi kịch gia đình khiến người ta xót xa thở dài.", py: "Hé yígè-gè lìng rén xīxū de jiātíng bēijù." }] },
+                                        { word: "施行", pinyin: "shīxíng", type: "động từ", meaning_vi: "thi hành, có hiệu lực", meaning_zh: "法令、规章等公布后从某时起发生效力。", usage: "法律正式施行 (luật chính thức thi hành).", nuance: "Trang trọng, dùng cho luật pháp, quy định.", examples: [{ zh: "我国《反家庭暴力法》正式施行。", vi: "Đạo luật 'Chống bạo lực gia đình' của nước ta chính thức thi hành.", py: "Wǒguó 'Fǎn jiātíng bàolì fǎ' zhèngshì shīxíng." }] },
+                                        { word: "进而", pinyin: "jìn'ér", type: "liên từ", meaning_vi: "tiến tới, qua đó", meaning_zh: "表示在已有的基础上进一步。", usage: "Nối 2 vế câu, chỉ bước tiến tiếp theo.", nuance: "Trang trọng.", examples: [{ zh: "打通了渠道，强调了原则，进而向社会阐明……", vi: "Đả thông kênh can thiệp, nhấn mạnh nguyên tắc, tiến tới làm rõ với xã hội rằng...", py: "Dǎtōng le qúdào, qiángdiào le yuánzé, jìn'ér xiàng shèhuì chǎnmíng..." }] },
+                                        { word: "阐明", pinyin: "chǎnmíng", type: "động từ", meaning_vi: "làm rõ, làm sáng tỏ", meaning_zh: "讲明白（道理）。", usage: "阐明立场/原则 (làm rõ lập trường/nguyên tắc).", nuance: "Trang trọng, mang tính tuyên bố.", examples: [{ zh: "进而向社会阐明：家庭暴力不是个人私事。", vi: "Tiến tới làm rõ với xã hội: Bạo lực gia đình không phải là việc riêng cá nhân.", py: "Jìn'ér xiàng shèhuì chǎnmíng: jiātíng bàolì bú shì gèrén sīshì." }] },
+                                        { word: "迈出", pinyin: "màichū", type: "động từ", meaning_vi: "bước ra, tiến bước", meaning_zh: "跨出。", usage: "迈出第一步 (bước ra bước đầu tiên).", nuance: "Nghĩa bóng: bắt đầu hành động.", examples: [{ zh: "不再沉默是必须迈出的第一步。", vi: "Không im lặng nữa là bước đầu tiên bắt buộc phải tiến tới.", py: "Búzài chénmò shì bìxū màichū de dì-yī bù." }] },
+                                        { word: "维权", pinyin: "wéiquán", type: "động từ", meaning_vi: "bảo vệ quyền lợi", meaning_zh: "维护合法权益。", usage: "维权成本 (chi phí bảo vệ quyền lợi).", nuance: "Thuật ngữ pháp lý phổ biến.", examples: [{ zh: "降低受害者的维权成本。", vi: "Giảm chi phí bảo vệ quyền lợi của nạn nhân.", py: "Jiàngdī shòuhàizhě de wéiquán chéngběn." }] },
+                                        { word: "凝聚", pinyin: "níngjù", type: "động từ", meaning_vi: "ngưng tụ, tập hợp, gắn kết", meaning_zh: "深深地聚集在一起，从而达到很高的程度。", usage: "凝聚共识 (tập hợp nhận thức chung), 凝聚力量 (gắn kết sức mạnh).", nuance: "Tích cực, tạo nên sức mạnh to lớn.", examples: [{ zh: "凝聚更广泛的社会共识。", vi: "Tập hợp nhận thức chung rộng rãi hơn của xã hội.", py: "Níngjù gèng guǎngfàn de shèhuì gòngshí." }] },
+                                        { word: "后患无穷", pinyin: "hòuhuàn-wúqióng", type: "thành ngữ", meaning_vi: "hậu họa khôn lường", meaning_zh: "以后的祸害及忧患没有穷尽。", usage: "Làm vị ngữ.", nuance: "Cảnh báo hậu quả cực kỳ nghiêm trọng về sau.", examples: [{ zh: "如此恶劣的原生家庭对下一代来说更是后患无穷。", vi: "Gia đình gốc tồi tệ như vậy đối với thế hệ sau mà nói càng là hậu họa khôn lường.", py: "Rúcǐ èliè de yuánshēng jiātíng duì xià yídài lái shuō gèng shì hòuhuàn-wúqióng." }] },
+                                        { word: "家丑不可外扬", pinyin: "jiā chǒu bù kě wài yáng", type: "tục ngữ", meaning_vi: "việc xấu trong nhà không được truyền ra ngoài", meaning_zh: "家庭内部发生的问题需要自己或内部解决，给外人说了会遭到算计或耻笑。", usage: "Quan niệm truyền thống lạc hậu.", nuance: "Thường bị phê phán trong bối cảnh hiện đại.", examples: [{ zh: "在很多人的意识中“家丑不可外扬”，她们宁愿忍气吞声。", vi: "Trong ý thức của nhiều người 'việc xấu trong nhà không truyền ra ngoài', họ thà nuốt giận làm thinh.", py: "Zài hěnduō rén de yìshí zhōng 'jiā chǒu bù kě wài yáng', tāmen nìngyuàn rěnqì-tūnshēng." }] },
+                                        { word: "忍气吞声", pinyin: "rěnqì-tūnshēng", type: "thành ngữ", meaning_vi: "nuốt giận làm thinh", meaning_zh: "受了气只能强忍住，不敢说出来。", usage: "Miêu tả sự nhẫn nhịn hèn nhát.", nuance: "Cam chịu một cách tiêu cực, đáng thương.", examples: [{ zh: "她们宁愿忍气吞声，也不会公之于众。", vi: "Họ thà nuốt giận làm thinh chứ không công khai ra công chúng.", py: "Tāmen nìngyuàn rěnqì-tūnshēng, yě bú huì gōngzhī-yúzhòng." }] },
+                                        { word: "公之于众", pinyin: "gōngzhī-yúzhòng", type: "thành ngữ", meaning_vi: "công khai ra công chúng", meaning_zh: "把事情真相向大家公布。", usage: "将事实公之于众.", nuance: "Minh bạch hóa sự việc.", examples: [{ zh: "她们宁愿忍气吞声，也不会公之于众。", vi: "Họ thà nuốt giận làm thinh chứ không chịu công khai ra công chúng.", py: "Tāmen nìngyuàn rěnqì-tūnshēng, yě bú huì gōngzhī-yúzhòng." }] },
+                                        { word: "清官难断家务事", pinyin: "qīng guān nán duàn jiā wù shì", type: "tục ngữ", meaning_vi: "quan thanh liêm cũng khó xử việc nhà", meaning_zh: "再公正的官吏也很难论断家庭纠纷的是非曲直。", usage: "Chỉ sự phức tạp của rắc rối gia đình.", nuance: "Cái cớ để né tránh can thiệp.", examples: [{ zh: "不少地方“清官难断家务事”的传统观念根深蒂固。", vi: "Ở nhiều nơi, quan niệm truyền thống 'quan thanh liêm cũng khó xử việc nhà' đã ăn sâu bắt rễ.", py: "Bù shǎo dìfāng 'qīng guān nán duàn jiā wù shì' de chuántǒng guānniàn gēnshēn-dìgù." }] },
+                                        { word: "根深蒂固", pinyin: "gēnshēn-dìgù", type: "thành ngữ", meaning_vi: "ăn sâu bắt rễ, cắm rễ sâu", meaning_zh: "比喻基础稳固，不容易动摇。", usage: "观念根深蒂固 (quan niệm ăn sâu bắt rễ).", nuance: "Thường dùng cho quan niệm cổ hủ khó thay đổi.", examples: [{ zh: "“清官难断家务事”的传统观念根深蒂固。", vi: "Quan niệm truyền thống 'quan thanh cũng khó xử việc nhà' đã ăn sâu bắt rễ.", py: "'qīng guān nán duàn jiā wù shì' de chuántǒng guānniàn gēnshēn-dìgù." }] },
+                                        { word: "装聋作哑", pinyin: "zhuānglóng-zuòyǎ", type: "thành ngữ", meaning_vi: "giả câm giả điếc", meaning_zh: "假装聋哑，形容故意不理睬，装作什么都不知道。", usage: "Thái độ bàng quan, vô cảm.", nuance: "Tiêu cực, hèn nhát trốn tránh.", examples: [{ zh: "我不能再装聋作哑。", vi: "Tôi không thể tiếp tục giả câm giả điếc được nữa.", py: "Wǒ bù néng zài zhuānglóng-zuòyǎ." }] },
+                                        { word: "熟视无睹", pinyin: "shúshì-wúdǔ", type: "thành ngữ", meaning_vi: "nhìn quen mắt nhưng làm ngơ (làm ngơ như không thấy)", meaning_zh: "虽然经常看见，还跟没看见一样，指对应该关心的事物漠不关心。", usage: "Làm vị ngữ.", nuance: "Sự vô cảm đáng lên án.", examples: [{ zh: "周围的人熟视无睹，就是助长了这种人的暴行。", vi: "Những người xung quanh làm ngơ như không thấy, chính là tiếp tay cho sự bạo hành của hạng người này.", py: "Zhōuwéi de rén shúshì-wúdǔ, jiùshì zhùzhǎng le zhèzhǒng rén de bàoxíng." }] },
+                                        { word: "直起腰杆", pinyin: "zhíqǐ yāogǎn", type: "thành ngữ", meaning_vi: "thẳng lưng lên (nghĩa bóng: ngẩng cao đầu, cứng rắn)", meaning_zh: "挺起腰部，比喻有底气，硬气。", usage: "Làm vị ngữ.", nuance: "Tự tin, không bị khuất phục.", examples: [{ zh: "受害者往往难以“直起腰杆”，理直气壮地寻求法律保护。", vi: "Nạn nhân thường khó mà 'ngẩng cao đầu', đường hoàng tìm kiếm sự bảo vệ của pháp luật.", py: "Shòuhàizhě wǎngwǎng nányǐ 'zhíqǐ yāogǎn', lǐzhí-qìzhuàng de xúnqiú fǎlǜ bǎohù." }] },
+                                        { word: "理直气壮", pinyin: "lǐzhí-qìzhuàng", type: "thành ngữ", meaning_vi: "lý lẽ hùng hồn, đường hoàng", meaning_zh: "理由充分，因而说话做事有气势或心里无愧，无所畏惧。", usage: "Làm trạng ngữ.", nuance: "Tự tin vì mình đúng.", examples: [{ zh: "受害者往往难以理直气壮地寻求法律的保护。", vi: "Nạn nhân thường khó mà đường hoàng dõng dạc tìm kiếm sự bảo vệ của pháp luật.", py: "Shòuhàizhě wǎngwǎng nányǐ lǐzhí-qìzhuàng de xúnqiú fǎlǜ de bǎohù." }] }
+                                    ]
+                                },
+                                {
+                                    id: "u5-l1-s4", type: "grammar", title: "语法点解析 (Ngữ pháp)", icon: "brackets-curly",
+                                    items: [
+                                        { structure: "该", explanation: "Đại từ chỉ thị (Trong văn bản hành chính, tin tức). Chỉ người/vật vừa được nhắc đến ở trên, tương đương với '这个/那个' (này/đó).", examples: [{ zh: "一名博主发布的一段视频登上了热搜榜。视频中，该博主讲述了五次被家暴的经历。", vi: "Một video do một blogger đăng tải đã lọt top tìm kiếm. Trong video, blogger đó đã kể lại 5 lần bị bạo hành gia đình.", py: "Yì míng bózhǔ fābù de yíduàn shìpín dēng shàng le rèsōubǎng. Shìpín zhōng, gāi bózhǔ jiǎngshù le wǔ cì bèi jiābào de jīnglì." }] },
+                                        { structure: "相比之下", explanation: "So sánh ra thì..., Xét theo khía cạnh so sánh thì...", examples: [{ zh: "当地法院也对该博主发出保护令。相比之下，那些没有关注度的受害者，如何摆脱依然是个问题。", vi: "Tòa án địa phương cũng ban lệnh bảo vệ cho blogger đó. So sánh ra, những nạn nhân không có độ nhận diện, làm sao để thoát ra vẫn là một vấn đề.", py: "Dāngdì fǎyuàn yě duì gāi bózhǔ fāchū bǎohùlìng. Xiāngbǐ zhīxià, nàxiē méiyǒu guānzhùdù de shòuhàizhě, rúhé bǎituō yīrán shì gè wèntí." }] },
+                                        { structure: "进而", explanation: "Liên từ: Tiến tới, qua đó (biểu thị tiến thêm một bước dựa trên nền tảng đã có).", examples: [{ zh: "强调了对家暴“零容忍”的原则，进而向社会阐明：家庭暴力不是个人私事。", vi: "Nhấn mạnh nguyên tắc 'không khoan nhượng' với bạo lực gia đình, tiến tới làm rõ với xã hội rằng: Bạo lực gia đình không phải việc riêng.", py: "Qiángdiào le duì jiābào “língróngrěn” de yuánzé, jìn'ér xiàng shèhuì chǎnmíng: jiātíng bàolì bú shì gèrén sīshì." }] },
+                                        { structure: "宁愿……也(不)……", explanation: "Câu phức lựa chọn: Thà... cũng (không)... Thể hiện sự lựa chọn một bề và từ bỏ bề kia trong hoàn cảnh không lý tưởng.", examples: [{ zh: "她们宁愿忍气吞声，也不会公之于众。", vi: "Họ thà nuốt giận làm thinh, cũng sẽ không công khai ra công chúng.", py: "Tāmen nìngyuàn rěnqì-tūnshēng, yě bú huì gōngzhī-yúzhòng." }] }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: "u5-l2", title: "课文二：“养儿防老”变“养子啃老”？",
+                            sections: [
+                                {
+                                    id: "u5-l2-s1", type: "pre-reading", title: "课前思考 (Khởi động)", icon: "lightbulb",
+                                    content: [
+                                        "1. 你周围有没有成年人还在依赖父母生活？",
+                                        "2. 你觉得成年后花父母的钱是天经地义的吗？",
+                                        "3. 成年人在经济上无法独立有没有社会因素的影响？",
+                                        "4. 你觉得什么才意味着成年人的独立？"
+                                    ]
+                                },
+                                {
+                                    id: "u5-l2-s2", type: "text", title: "课文正文 (Bài khóa)", icon: "book-open-text",
+                                    content: `
+                                        <h2 class="text-2xl font-bold font-zh mb-8 text-ink-900 text-center !indent-0">“养儿防老”变“养子啃老”？</h2>
+                                        <p>俗话说“养儿防老”，然而，现代社会却频频出现“养子<ruby class='highlight-word' data-word='啃老'>啃老<rt>kěnlǎo</rt></ruby>”的现象，不仅<ruby class='highlight-word' data-word='殷实'>殷实<rt>yīnshí</rt></ruby>的家庭有“啃老”的孩子，连并不富裕的家庭也常出现不肯“<ruby class='highlight-word' data-word='断奶'>断奶<rt>duànnǎi</rt></ruby>”的孩子，甚至小两口带着孩子一起“啃老”的现象也并非个例。</p>
+                                        <p>湖南长沙一位即将步入而立之年、身体健全的男子，在“啃老”遭到拒绝后，居然还要向法院控告父母的不养之“罪”，令为人父母者听来不免后背发凉。这些已成年的“啃老族”多数不是缺乏谋生能力，而是不愿就业，不想独立，不敢走出家门，这种生活态度导致其衣食住行都要依赖年迈的父母，使父母难以承受，如此<ruby class='highlight-word' data-word='畸形'>畸形<rt>jīxíng</rt></ruby>的亲情关系不免令人叹息。</p>
+                                        <p>首先，不可否认，在竞争日益激烈的今天，面对生活的压力，许多刚刚步入社会，处于人生和事业起跑线的年轻人的确需要得到父母的<ruby class='highlight-word' data-word='扶持'>扶持<rt>fúchí</rt></ruby>和帮助，一些“啃老”的年轻人确实有几分难以自立的无奈，而对于那些“<ruby class='highlight-word' data-word='理所当然'>理所当然<rt>lǐsuǒdāngrán</rt></ruby>”的“啃老族”而言，则完全忘记了“敬老孝老”的责任，认为父母的付出“<ruby class='highlight-word' data-word='天经地义'>天经地义<rt>tiānjīng-dìyì</rt></ruby>”，毫无<ruby class='highlight-word' data-word='感恩'>感恩<rt>gǎn'ēn</rt></ruby>，<ruby class='highlight-word' data-word='心安理得'>心安理得<rt>xīn'ān-lǐdé</rt></ruby>地靠老一辈养活而没有任何<ruby class='highlight-word' data-word='负疚'>负疚<rt>fùjiù</rt></ruby>感，成为中国家庭的一大<ruby class='highlight-word' data-word='困扰'>困扰<rt>kùnrǎo</rt></ruby>。</p>
+                                        <p>社会学者分析说，“我们的社会处在一个<ruby class='highlight-word' data-word='急剧'>急剧<rt>jíjù</rt></ruby><ruby class='highlight-word' data-word='转型'>转型<rt>zhuǎnxíng</rt></ruby>的变动中，年轻一代中的部分人如果没能很好地跟上这个社会的变化，会处于相对被动的地位，就需要从父辈那里<ruby class='highlight-word' data-word='索取'>索取<rt>suǒqǔ</rt></ruby>资源来保障自己的生存。”的确，在就业和创业的初期，应届毕业生难免会有“毕业季之痛”。就业难，工资偏低，房价、生活成本偏高，都构成了对年轻人的挑战。但这些，都不该是他们可以心安理得“啃老”的借口。对于成年子女在生活压力下确需父母的扶持，也要尊重父母的意愿，考虑父母的经济能力，帮你是情分而不是本分。</p>
+                                        <p>再者，“啃老”现象频繁发生，父母也要反思，是不是教育出了问题？有专家分析说，“啃老族”之所以出现，主要是因为父母过度地<ruby class='highlight-word' data-word='溺爱'>溺爱<rt>nì'ài</rt></ruby>孩子。“啃老”与传统的家庭文化有关，家族制的传统体系意味着父辈对子辈的抚养责任和子辈对父辈的赡养义务，但在社会发展中，父辈拥有的资源往往比子辈更多，所以子辈在成长过程中有向父辈索取资源的可能性，这是形成“啃老”现象的一个内在原因。</p>
+                                        <p>对此，中国多个省市发布了《老年人权益保障条例》，规定禁止有独立生活能力的成年子女“啃老”。对于这种条例，有人叫好，也有人认为这只是<ruby class='highlight-word' data-word='一厢情愿'>一厢情愿<rt>yìxiāng-qíngyuàn</rt></ruby>，并不能根除“啃老”现象。</p>
+                                        <p>随着现在的年轻一代在买车、买房、养孩子等方面的经济压力不断增大，越来越多的年轻人不得不加入了“啃老”的行列，而老一辈的养老资源又并不充足，在这种情况下，通过立法的形式可以有限度地控制“啃老”现象的<ruby class='highlight-word' data-word='蔓延'>蔓延<rt>mànyán</rt></ruby>，以保障老年人的基本权益。</p>
+                                        <p>不过，正所谓“清官难断家务事”，一方面部分老人的牺牲欲、奉献欲太强，自愿<ruby class='highlight-word' data-word='慷慨解囊'>慷慨解囊<rt>kāngkǎi-jiěnáng</rt></ruby>，这在客观上形成了一种<ruby class='highlight-word' data-word='变相'>变相<rt>biànxiàng</rt></ruby>的纵容；另一方面作为“啃老方”，部分年轻人内心也隐藏着被父母强大控制欲所操纵的无奈与痛苦，对他们而言，经济难以独立，内心焦灼不安，无异于陷入另一种“<ruby class='highlight-word' data-word='水深火热'>水深火热<rt>shuǐshēn-huǒrè</rt></ruby>”之中。</p>
+                                        <p>理想的家庭关系是两代人过着既彼此信赖又各自独立的生活。父母要培养孩子的社会适应能力和健全的人格，年轻人步入社会也要尽快学会<ruby class='highlight-word' data-word='自食其力'>自食其力<rt>zìshí-qílì</rt></ruby>，另一方面，全社会也应当营造鼓励年轻人自立自强的社会氛围，这样才能给“巨婴”断奶，让“啃老”绝迹。</p>
+                                    `
+                                },
+                                {
+                                    id: "u5-l2-s3", type: "vocabulary", title: "核心词汇与成语 (Từ vựng & Thành ngữ)", icon: "translate",
+                                    items: [
+                                        { word: "啃老", pinyin: "kěnlǎo", type: "động từ", meaning_vi: "ăn bám bố mẹ", meaning_zh: "指已有谋生能力但仍然主要依靠父母养活的成年人。", usage: "啃老族 (hội những người ăn bám).", nuance: "Tiêu cực, châm biếm sâu sắc.", examples: [{ zh: "现代社会却频频出现“养子啃老”的现象。", vi: "Xã hội hiện đại lại liên tục xuất hiện hiện tượng 'nuôi con ăn bám'.", py: "Xiàndài shèhuì què pínpín chūxiàn 'yǎngzǐ kěnlǎo' de xiànxiàng." }] },
+                                        { word: "殷实", pinyin: "yīnshí", type: "tính từ", meaning_vi: "sung túc, khá giả", meaning_zh: "充实、富裕。", usage: "殷实的家庭 (gia đình khá giả).", nuance: "Chỉ sự đầy đủ, vững vàng về tài chính.", examples: [{ zh: "不仅殷实的家庭有“啃老”的孩子。", vi: "Không chỉ gia đình khá giả mới có đứa con 'ăn bám'.", py: "Bùjǐn yīnshí de jiātíng yǒu 'kěnlǎo' de háizi." }] },
+                                        { word: "断奶", pinyin: "duànnǎi", type: "động từ", meaning_vi: "cai sữa (nghĩa bóng: tự lập)", meaning_zh: "婴儿或幼小的哺乳动物不继续吃母乳。比喻成年人经济独立。", usage: "不肯断奶的孩子 (đứa trẻ không chịu 'cai sữa').", nuance: "Nghĩa bóng châm biếm người trưởng thành nhưng vẫn dựa dẫm.", examples: [{ zh: "连并不富裕的家庭也常出现不肯“断奶”的孩子。", vi: "Ngay cả gia đình không giàu có cũng thường xuất hiện những đứa con không chịu 'tự lập'.", py: "Lián bìng bù fùyù de jiātíng yě cháng chūxiàn bù kěn 'duànnǎi' de háizi." }] },
+                                        { word: "畸形", pinyin: "jīxíng", type: "tính từ", meaning_vi: "dị dạng, méo mó", meaning_zh: "泛指事物发展不正常，偏于某一方面。", usage: "畸形的亲情关系 (mối quan hệ tình thân méo mó).", nuance: "Sự phát triển sai lệch, không lành mạnh.", examples: [{ zh: "如此畸形的亲情关系不免令人叹息。", vi: "Mối quan hệ tình thân méo mó như vậy không khỏi khiến người ta thở dài.", py: "Rúcǐ jīxíng de qīnqíng guānxì bùmiǎn lìng rén tànxī." }] },
+                                        { word: "扶持", pinyin: "fúchí", type: "động từ", meaning_vi: "đỡ đần, dìu dắt, hỗ trợ", meaning_zh: "扶助；护持。", usage: "得到父母的扶持 (nhận được sự dìu dắt của cha mẹ).", nuance: "Tích cực, nâng đỡ lúc khó khăn.", examples: [{ zh: "年轻人的确需要得到父母的扶持和帮助。", vi: "Người trẻ thực sự cần nhận được sự dìu dắt và giúp đỡ của cha mẹ.", py: "Niánqīngrén díquè xūyào dédào fùmǔ de fúchí hé bāngzhù." }] },
+                                        { word: "感恩", pinyin: "gǎn'ēn", type: "động từ", meaning_vi: "biết ơn", meaning_zh: "对别人所给的恩惠表示感激。", usage: "毫无感恩 (không chút biết ơn).", nuance: "Đạo đức cơ bản.", examples: [{ zh: "认为父母的付出“天经地义”，毫无感恩。", vi: "Cho rằng sự hy sinh của cha mẹ là 'đạo lý hiển nhiên', không chút biết ơn.", py: "Rènwéi fùmǔ de fùchū 'tiānjīng-dìyì', háowú gǎn'ēn." }] },
+                                        { word: "负疚", pinyin: "fùjiù", type: "động từ", meaning_vi: "cảm thấy áy náy, áy náy", meaning_zh: "自己觉得抱歉，对不起人。", usage: "没有任何负疚感 (không có chút cảm giác áy náy nào).", nuance: "Cảm giác có lỗi nội tâm.", examples: [{ zh: "没有任何负疚感。", vi: "Không có chút cảm giác áy náy nào.", py: "Méiyǒu rènhé fùjiùgǎn." }] },
+                                        { word: "困扰", pinyin: "kùnrǎo", type: "động/danh từ", meaning_vi: "nỗi bận tâm, làm phiền lòng", meaning_zh: "受某事的影响而心神不安，深为烦扰。", usage: "一大困扰 (một mối bận tâm lớn).", nuance: "Gây mệt mỏi, lo âu kéo dài.", examples: [{ zh: "成为中国家庭的一大困扰。", vi: "Trở thành một mối bận tâm lớn của gia đình Trung Quốc.", py: "Chéngwéi Zhōngguó jiātíng de yídà kùnrǎo." }] },
+                                        { word: "急剧", pinyin: "jíjù", type: "tính/phó từ", meaning_vi: "gấp gáp, kịch liệt", meaning_zh: "急速；迅速而剧烈。", usage: "急剧转型 (chuyển đổi kịch liệt).", nuance: "Sự thay đổi rất nhanh và mạnh.", examples: [{ zh: "我们的社会处在一个急剧转型的变动中。", vi: "Xã hội chúng ta đang ở trong một sự biến động chuyển đổi kịch liệt.", py: "Wǒmen de shèhuì chǔzài yígè jíjù zhuǎnxíng de biàndòng zhōng." }] },
+                                        { word: "转型", pinyin: "zhuǎnxíng", type: "động từ", meaning_vi: "chuyển đổi (cơ cấu, mô hình)", meaning_zh: "社会经济结构、文化形态、价值观念等发生转变。", usage: "社会转型 (chuyển đổi xã hội).", nuance: "Thuật ngữ kinh tế/xã hội học.", examples: [{ zh: "我们的社会处在一个急剧转型的变动中。", vi: "Xã hội chúng ta đang ở trong một sự biến động chuyển đổi kịch liệt.", py: "Wǒmen de shèhuì chǔzài yígè jíjù zhuǎnxíng de biàndòng zhōng." }] },
+                                        { word: "索取", pinyin: "suǒqǔ", type: "động từ", meaning_vi: "đòi hỏi, lấy", meaning_zh: "向人要（钱或东西）。", usage: "索取资源 (đòi hỏi tài nguyên).", nuance: "Có thể mang sắc thái tiêu cực nếu đòi hỏi vô lý.", examples: [{ zh: "就需要从父辈那里索取资源来保障自己的生存。", vi: "Thì cần phải đòi hỏi tài nguyên từ thế hệ cha chú để đảm bảo sự sinh tồn của mình.", py: "Jiù xūyào cóng fùbèi nàlǐ suǒqǔ zīyuán lái bǎozhàng zìjǐ de shēngcún." }] },
+                                        { word: "溺爱", pinyin: "nì'ài", type: "động từ", meaning_vi: "nuông chiều thái quá", meaning_zh: "过分宠爱（自己的孩子）。", usage: "过度地溺爱孩子 (nuông chiều con cái quá mức).", nuance: "Rất tiêu cực, làm hại đối tượng được yêu.", examples: [{ zh: "主要是因为父母过度地溺爱孩子。", vi: "Chủ yếu là vì cha mẹ nuông chiều con cái quá mức.", py: "Zhǔyào shì yīnwèi fùmǔ guòdù de nì'ài háizi." }] },
+                                        { word: "蔓延", pinyin: "mànyán", type: "động từ", meaning_vi: "lan rộng, lây lan", meaning_zh: "像蔓草一样向周围扩展。", usage: "现象的蔓延 (sự lan rộng của hiện tượng).", nuance: "Dùng cho những thứ tiêu cực (dịch bệnh, tệ nạn).", examples: [{ zh: "可以有限度地控制“啃老”现象的蔓延。", vi: "Có thể kiểm soát ở mức độ nhất định sự lan rộng của hiện tượng 'ăn bám'.", py: "Kěyǐ yǒuxiàndù de kòngzhì 'kěnlǎo' xiànxiàng de mànyán." }] },
+                                        { word: "变相", pinyin: "biànxiàng", type: "tính từ", meaning_vi: "biến tướng, trá hình", meaning_zh: "内容不变，形式和原来不同的（多指坏事）。", usage: "变相的纵容 (sự dung túng biến tướng).", nuance: "Che giấu bản chất xấu bằng hình thức khác.", examples: [{ zh: "这在客观上形成了一种变相的纵容。", vi: "Điều này về mặt khách quan đã hình thành một sự dung túng biến tướng.", py: "Zhè zài kèguān shàng xíngchéng le yìzhǒng biànxiàng de zòngróng." }] },
+                                        { word: "理所当然", pinyin: "lǐsuǒdāngrán", type: "thành ngữ", meaning_vi: "đương nhiên, lẽ dĩ nhiên", meaning_zh: "按道理应当这样。", usage: "认为……是理所当然 (cho rằng... là điều hiển nhiên).", nuance: "Có thể dùng để phê phán sự vô ơn.", examples: [{ zh: "对于那些“理所当然”的“啃老族”而言……", vi: "Đối với những 'kẻ ăn bám' luôn cho đó là 'lẽ đương nhiên' mà nói...", py: "Duìyú nàxiē 'lǐsuǒdāngrán' de 'kěnlǎozú' éryán..." }] },
+                                        { word: "天经地义", pinyin: "tiānjīng-dìyì", type: "thành ngữ", meaning_vi: "đạo lý hiển nhiên (như trời đất)", meaning_zh: "指非常正确，不容置疑的道理。", usage: "Làm vị ngữ.", nuance: "Nhấn mạnh sự bất di bất dịch.", examples: [{ zh: "认为父母的付出“天经地义”。", vi: "Cho rằng sự hy sinh của cha mẹ là 'đạo lý hiển nhiên'.", py: "Rènwéi fùmǔ de fùchū 'tiānjīng-dìyì'." }] },
+                                        { word: "心安理得", pinyin: "xīn'ān-lǐdé", type: "thành ngữ", meaning_vi: "an tâm thản nhiên, không áy náy", meaning_zh: "自己觉得事情做得合理，心里很坦然。", usage: "心安理得地啃老 (ăn bám một cách thản nhiên).", nuance: "Trong ngữ cảnh này mang tính châm biếm kẻ mặt dày.", examples: [{ zh: "心安理得地靠老一辈养活。", vi: "Thản nhiên không áy náy dựa vào người già nuôi dưỡng.", py: "Xīn'ān-lǐdé de kào lǎoyíbèi yǎnghuó." }] },
+                                        { word: "一厢情愿", pinyin: "yìxiāng-qíngyuàn", type: "thành ngữ", meaning_vi: "ảo tưởng đơn phương, suy nghĩ đơn phương", meaning_zh: "指单方面的愿望或不考虑客观实际情况的主观意愿。", usage: "Làm vị ngữ hoặc tân ngữ.", nuance: "Suy nghĩ viển vông, không thực tế.", examples: [{ zh: "也有人认为这只是一厢情愿。", vi: "Cũng có người cho rằng đây chỉ là sự ảo tưởng đơn phương.", py: "Yě yǒu rén rènwéi zhè zhǐshì yìxiāng-qíngyuàn." }] },
+                                        { word: "慷慨解囊", pinyin: "kāngkǎi-jiěnáng", type: "thành ngữ", meaning_vi: "dốc hầu bao hào phóng (xuất tiền giúp đỡ)", meaning_zh: "形容极其大方地在经济上帮助别人。", usage: "自愿慷慨解囊 (tự nguyện dốc hầu bao).", nuance: "Hào phóng về tiền bạc.", examples: [{ zh: "部分老人的牺牲欲、奉献欲太强，自愿慷慨解囊。", vi: "Khát vọng hy sinh, khát vọng cống hiến của một bộ phận người già quá mạnh, tự nguyện hào phóng dốc hầu bao.", py: "Bùfèn lǎorén de xīshēngyù, fèngxiànyù tài qiáng, zìyuàn kāngkǎi-jiěnáng." }] },
+                                        { word: "水深火热", pinyin: "shuǐshēn-huǒrè", type: "thành ngữ", meaning_vi: "nước sôi lửa bỏng (cảnh khốn cùng)", meaning_zh: "比喻人民生活极端困苦。", usage: "陷入水深火热之中 (rơi vào cảnh khốn cùng).", nuance: "Tình trạng cực kỳ đau khổ.", examples: [{ zh: "无异于陷入另一种“水深火热”之中。", vi: "Chẳng khác nào rơi vào một loại 'nước sôi lửa bỏng' khác.", py: "Wúyìyú xiànrù lìng yìzhǒng 'shuǐshēn-huǒrè' zhī zhōng." }] },
+                                        { word: "自食其力", pinyin: "zìshí-qílì", type: "thành ngữ", meaning_vi: "tự lực cánh sinh, tự nuôi bản thân", meaning_zh: "依靠自己的劳动所得来的生活。", usage: "学会自食其力 (học cách tự nuôi bản thân).", nuance: "Tích cực, độc lập.", examples: [{ zh: "年轻人步入社会也要尽快学会自食其力。", vi: "Người trẻ bước vào xã hội cũng phải nhanh chóng học cách tự lực cánh sinh.", py: "Niánqīngrén bùrù shèhuì yě yào jìnkuài xuéhuì zìshí-qílì." }] }
+                                    ]
+                                },
+                                {
+                                    id: "u5-l2-s4", type: "grammar", title: "语法点解析 (Ngữ pháp)", icon: "brackets-curly",
+                                    items: [
+                                        { structure: "频频", explanation: "Phó từ: Liên tục, nhiều lần (dùng trước động từ, biểu thị sự việc lặp lại liên tiếp). Tương đương '屡次'.", examples: [{ zh: "现代社会却频频出现“养子啃老”的现象。", vi: "Xã hội hiện đại lại liên tục xuất hiện hiện tượng 'nuôi con ăn bám'.", py: "Xiàndài shèhuì què pínpín chūxiàn 'yǎngzǐ kěnlǎo' de xiànxiàng." }] },
+                                        { structure: "不仅……连……，甚至……", explanation: "Câu phức tăng tiến: Không những... ngay cả... thậm chí... (Nhấn mạnh mức độ cao hơn).", examples: [{ zh: "不仅殷实的家庭有“啃老”的孩子，连并不富裕的家庭也常出现，甚至小两口带着孩子一起“啃老”。", vi: "Không những gia đình khá giả có con 'ăn bám', ngay cả gia đình không giàu cũng thường xuất hiện, thậm chí vợ chồng trẻ mang theo con cùng 'ăn bám'.", py: "Bùjǐn yīnshí de jiātíng yǒu “kěnlǎo” de háizi, lián bìngbù fùyù de jiātíng yě cháng chūxiàn, shènzhì xiǎoliǎngkǒu dàizhe háizi yìqǐ “kěnlǎo”." }] },
+                                        { structure: "令(人)……听来不免……", explanation: "Khiến (người ta) nghe xong không khỏi... (Diễn tả cảm xúc tất yếu sinh ra khi tiếp nhận thông tin).", examples: [{ zh: "向法院控告父母的不养之“罪”，令为人父母者听来不免后背发凉。", vi: "Kiện cha mẹ ra tòa vì 'tội' không nuôi dưỡng, khiến những người làm cha làm mẹ nghe xong không khỏi lạnh sống lưng.", py: "Xiàng fǎyuàn kònggào fùmǔ de bù yǎng zhī “zuì”, lìng wéirén fùmǔ zhě tīng lái bùmiǎn hòubèi fāliáng." }] },
+                                        { structure: "之所以……，是因为/主要是因为……", explanation: "Câu phức nhân quả: Sở dĩ... là bởi vì... (Nhấn mạnh nguyên nhân gây ra kết quả đã nêu trước).", examples: [{ zh: "“啃老族”之所以出现，主要是因为父母过度地溺爱孩子。", vi: "'Kẻ ăn bám' sở dĩ xuất hiện, chủ yếu là vì cha mẹ nuông chiều con cái quá mức.", py: "“Kěnlǎozú” zhīsuǒyǐ chūxiàn, zhǔyào shì yīnwèi fùmǔ guòdù de nì'ài háizi." }] },
+                                        { structure: "通过……以……", explanation: "Thông qua... để... ('以' dùng để nối phương pháp/hành động với mục đích).", examples: [{ zh: "通过立法的形式可以控制蔓延，以保障老年人的基本权益。", vi: "Thông qua hình thức lập pháp có thể kiểm soát sự lan rộng, để bảo vệ quyền lợi cơ bản của người già.", py: "Tōngguò lìfǎ de xíngshì kěyǐ kòngzhì mànyán, yǐ bǎozhàng lǎoniánrén de jīběn quányì." }] }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: "u5-l3", title: "课文三：相亲鄙视链：爱情被黑得惨不忍睹",
+                            sections: [
+                                {
+                                    id: "u5-l3-s1", type: "pre-reading", title: "课前思考 (Khởi động)", icon: "lightbulb",
+                                    content: [
+                                        "1. 你会为了脱单而去相亲吗？",
+                                        "2. 你认为择偶过程中，哪些因素最重要？",
+                                        "3. 你知道“裸婚”吗？你愿意为爱“裸婚”吗？"
+                                    ]
+                                },
+                                {
+                                    id: "u5-l3-s2", type: "text", title: "课文正文 (Bài khóa)", icon: "book-open-text",
+                                    content: `
+                                        <h2 class="text-2xl font-bold font-zh mb-8 text-ink-900 text-center !indent-0"><ruby class='highlight-word' data-word='相亲'>相亲<rt>xiāng//qīn</rt></ruby><ruby class='highlight-word' data-word='鄙视'>鄙视<rt>bǐshì</rt></ruby><ruby class='highlight-word' data-word='链'>链<rt>liàn</rt></ruby>：爱情被<ruby class='highlight-word' data-word='黑'>黑<rt>hēi</rt></ruby>得<ruby class='highlight-word' data-word='惨不忍睹'>惨不忍睹<rt>cǎnbùrěndǔ</rt></ruby></h2>
+                                        <p>媒体热议的相亲鄙视链，让我想起曾在北京的公园里见过这种场景：一字排开的大爷大妈，坐在小<ruby class='highlight-word' data-word='板凳'>板凳<rt>bǎndèng</rt></ruby>上，每人面前的空地上摆一张<ruby class='highlight-word' data-word='纸片'>纸片<rt>zhǐpiàn</rt></ruby>，整整齐齐，<ruby class='highlight-word' data-word='井然有序'>井然有序<rt>jǐngrán-yǒuxù</rt></ruby>，<ruby class='highlight-word' data-word='乍'>乍<rt>zhà</rt></ruby>一看简直无异于一场大型的<ruby class='highlight-word' data-word='展销会'>展销会<rt>zhǎnxiāohuì</rt></ruby>。</p>
+                                        <p>混在人群里上前瞧了一眼，大爷大妈们竟然是替子女相亲来的，那地上一字排开的纸片便是<ruby class='highlight-word' data-word='征婚'>征婚<rt>zhēng//hūn</rt></ruby>简历，无非列了几行个人介绍，而户籍、收入、<ruby class='highlight-word' data-word='房产'>房产<rt>fángchǎn</rt></ruby>、学历等条件则<ruby class='highlight-word' data-word='醒目'>醒目<rt>xǐngmù</rt></ruby>地用了大红的粗字体，十分<ruby class='highlight-word' data-word='抢眼'>抢眼<rt>qiǎngyǎn</rt></ruby>。</p>
+                                        <p>此刻，一个个<ruby class='highlight-word' data-word='有血有肉'>有血有肉<rt>yǒuxuè-yǒuròu</rt></ruby>、有思想有<ruby class='highlight-word' data-word='灵魂'>灵魂<rt>línghún</rt></ruby>的男孩女孩，一律被压扁成一张张A4纸，被抽出一条条<ruby class='highlight-word' data-word='硬性'>硬性<rt>yìngxìng</rt></ruby>条件，躺在被太阳烤热的水泥地上，<ruby class='highlight-word' data-word='供'>供<rt>gōng</rt></ruby>众人<ruby class='highlight-word' data-word='评头论足'>评头论足<rt>píngtóu-lùnzú</rt></ruby>。</p>
+                                        
+                                        <h3 class="font-bold text-center mb-4 mt-8 text-teal-800">中国式相亲价目表，看看你在哪一层？</h3>
+                                        <div class="overflow-x-auto my-6">
+                                            <table class="w-full text-sm text-left border-collapse border border-ink-200">
+                                                <thead class="bg-teal-50 text-teal-800">
+                                                    <tr>
+                                                        <th class="border border-ink-200 p-3 w-20">级别</th>
+                                                        <th class="border border-ink-200 p-3">男性篇</th>
+                                                        <th class="border border-ink-200 p-3">女性篇</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="border border-ink-200 p-3 font-bold text-teal-700">顶配</td>
+                                                        <td class="border border-ink-200 p-3">身价561-1329万<br/>北京户口，东城、西城或海淀房，7座以下中高档轿车，月薪5万以上，硕博士或海归博士</td>
+                                                        <td class="border border-ink-200 p-3">北京户口 貌美如花<br/>东城、西城或海淀房，7座以下中高档轿车，月薪2万以上，本科或硕士</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="border border-ink-200 p-3 font-bold text-teal-700">高配</td>
+                                                        <td class="border border-ink-200 p-3">身价459-1165万<br/>北京户口，城六区有房，7座以下中高档轿车，月薪2万以上，本科或硕士</td>
+                                                        <td class="border border-ink-200 p-3">北京户口 长相出众<br/>城六区有房，月薪1万以上，本科或硕士</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="border border-ink-200 p-3 font-bold text-teal-700">标配</td>
+                                                        <td class="border border-ink-200 p-3">身价381-809万<br/>北京户口，朝阳、丰台、石景山或通州有房，7座以下轿车，月薪1万以上，本科</td>
+                                                        <td class="border border-ink-200 p-3">户口不限 貌美如花<br/>北京或北京周边有房，月薪5千以上，大专或本科</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="border border-ink-200 p-3 font-bold text-teal-700">低配</td>
+                                                        <td class="border border-ink-200 p-3">身价204-561万<br/>北京户口，远郊区县有房，无车或7座以下轿车，月薪5千以上，大专或本科</td>
+                                                        <td class="border border-ink-200 p-3">户口不限 容貌一般<br/>远郊区县或北京周边有房，月薪5千以上，大专或本硕</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="border border-ink-200 p-3 font-bold text-teal-700">简配</td>
+                                                        <td class="border border-ink-200 p-3">身价83-381万<br/>非北京户口，北京周边有房，无车或7座以下轿车，月薪5千以上，大专或本科</td>
+                                                        <td class="border border-ink-200 p-3">非北京户口，北京及周边无房</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="border border-ink-200 p-3 font-bold text-red-600">不考虑</td>
+                                                        <td class="border border-ink-200 p-3">非北京户口，北京及周边无房</td>
+                                                        <td class="border border-ink-200 p-3">女博士 & 女强人<br/>属羊</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <p class="text-xs text-ink-500 italic mb-8 mt-2">注：本表数据主要结合媒体估算北京市户口价值54万元，各区县2017年5月新房、二手房均价，和北京市婚房平均成交面积60-90平方米计算获得。</p>
+
+                                        <p>这种<ruby class='highlight-word' data-word='待价而沽'>待价而沽<rt>dàijià'érgū</rt></ruby>的商品式相亲被网友们开玩笑地称为“人口<ruby class='highlight-word' data-word='贩卖'>贩卖<rt>fànmài</rt></ruby>市场”。<ruby class='highlight-word' data-word='透过'>透过<rt>tòuguò</rt></ruby>一张张征婚简历，我只能看到一张张相似的、模糊的脸，让人不免觉得有几分<ruby class='highlight-word' data-word='滑稽'>滑稽<rt>huájī</rt></ruby>可笑，我<ruby class='highlight-word' data-word='不由得'>不由得<rt>bùyóude</rt></ruby>冲旁边的大爷一乐，这一乐可不要紧，大爷来了精神：“姑娘，怎么样，我儿子条件还可以吧？”</p>
+                                        <p>大爷大妈们通过<ruby class='highlight-word' data-word='浏览'>浏览<rt>liúlǎn</rt></ruby>相亲材料，以及看似<ruby class='highlight-word' data-word='闲聊'>闲聊<rt>xiánliáo</rt></ruby>、实则互相<ruby class='highlight-word' data-word='摸底'>摸底<rt>mōdǐ</rt></ruby>的方式，就想为子女找到另一半。心情如此迫切，简直有些<ruby class='highlight-word' data-word='揠苗助长'>揠苗助长<rt>yàmiáo-zhùzhǎng</rt></ruby>、<ruby class='highlight-word' data-word='急功近利'>急功近利<rt>jígōng-jìnlì</rt></ruby>的意味了。</p>
+                                        <p>身为父母，眼见着子女们忙于事业，时间和精力在城市的快节奏中消失<ruby class='highlight-word' data-word='殆尽'>殆尽<rt>dàijìn</rt></ruby>，又确实难有与异性相处的机会，担心他们错过<ruby class='highlight-word' data-word='适婚'>适婚<rt>shìhūn</rt></ruby>年龄，<ruby class='highlight-word' data-word='心急火燎'>心急火燎<rt>xīnjí-huǒliǎo</rt></ruby>，<ruby class='highlight-word' data-word='索性'>索性<rt>suǒxìng</rt></ruby>亲自<ruby class='highlight-word' data-word='出马'>出马<rt>chūmǎ</rt></ruby>也实属无奈。</p>
+                                        <p>不过人们<ruby class='highlight-word' data-word='质疑'>质疑<rt>zhìyí</rt></ruby>最多的，不只是父母这种为子女相亲的方式，更在于他们眼中的<ruby class='highlight-word' data-word='择偶'>择偶<rt>zé'ǒu</rt></ruby>标准。新闻里一句“不考虑没北京户口的姑娘；有户口，残疾也行”瞬间<ruby class='highlight-word' data-word='引爆'>引爆<rt>yǐnbào</rt></ruby>了舆论场。</p>
+                                        <p>北京人与外地人的<ruby class='highlight-word' data-word='隔阂'>隔阂<rt>géhé</rt></ruby>、地域歧视等问题又被推上<ruby class='highlight-word' data-word='风口浪尖'>风口浪尖<rt>fēngkǒu-làngjiān</rt></ruby>。微博的评论里几乎<ruby class='highlight-word' data-word='一边倒'>一边倒<rt>yìbiāndǎo</rt></ruby>地指责北京人“总有一种莫名其妙的<ruby class='highlight-word' data-word='优越感'>优越感<rt>yōuyuègǎn</rt></ruby>”，而北京人则委屈地<ruby class='highlight-word' data-word='辩解'>辩解<rt>biànjiě</rt></ruby>“确实和外地人生活习惯不同”，一时间双方争吵來争吵去，谁也不服谁。</p>
+                                        <p>如果说“要求北京户口”还能被理解，那么“坚决不要女博士”这种价值观我就真的不敢<ruby class='highlight-word' data-word='苟同'>苟同<rt>gǒutóng</rt></ruby>了。在网上的中国式相亲鄙视链上，女博士尤其是<ruby class='highlight-word' data-word='海归'>海归<rt>hǎiguī</rt></ruby>女博士在鄙视链的最下端，与她们同等级的男性是“<ruby class='highlight-word' data-word='大专'>大专<rt>dàzhuān</rt></ruby>高中”学历。</p>
+                                        <p>如果“女博士”们的不满还能说出几分原因，那<ruby class='highlight-word' data-word='生肖'>生肖<rt>shēngxiào</rt></ruby>属羊姑娘们的遭遇则就毫无理性可言了。仅仅是因为生肖为羊，无论有什么优点都一棒子打死了。“十羊九不全”，大爷大妈们的迷信心理令网友们<ruby class='highlight-word' data-word='哭笑不得'>哭笑不得<rt>kūxiào-bùdé</rt></ruby>：“属羊的吃你家草了？！”</p>
+                                        <p>奇葩的择偶标准充分暴露出父母代子相亲的弊端。传统价值观念、迷信思想在老一辈的內心根深蒂固，他们仍在用他们的经验<ruby class='highlight-word' data-word='世故'>世故<rt>shìgù</rt></ruby>衡量下一代的人生。在相亲鄙视链的媒体想象中，年轻一代是缺席的，他们的择偶观被<ruby class='highlight-word' data-word='妖魔化'>妖魔化<rt>yāomóhuà</rt></ruby>，成为无奈的<ruby class='highlight-word' data-word='背锅者'>背锅者<rt>bèiguōzhě</rt></ruby>。</p>
+                                        <p>公园里上演的一场场代子相亲的大戏，充满着<ruby class='highlight-word' data-word='功利主义'>功利主义<rt>gōnglì zhǔyì</rt></ruby>的色彩。他们<ruby class='highlight-word' data-word='不约而同'>不约而同<rt>bùyuē'értóng</rt></ruby>地列出子女具备的各种优势，“<ruby class='highlight-word' data-word='明码标价'>明码标价<rt>míngmǎ-biāojià</rt></ruby>”，<ruby class='highlight-word' data-word='坚持不懈'>坚持不懈<rt>jiānchí-bùxiè</rt></ruby>地寻找高于自身<ruby class='highlight-word' data-word='价码'>价码<rt>jiàmǎ</rt></ruby>，或者至少价码相等的另一半。一方面急功近利，希望<ruby class='highlight-word' data-word='攀高枝'>攀高枝<rt>pān gāozhī</rt></ruby>；一方面<ruby class='highlight-word' data-word='忧心忡忡'>忧心忡忡<rt>yōuxīn-chōngchōng</rt></ruby>，担心被别人<ruby class='highlight-word' data-word='分一杯羹'>分走一杯羹<rt>fēn zǒu yī bēi gēng</rt></ruby>。这看似是一场<ruby class='highlight-word' data-word='精明'>精明<rt>jīngmíng</rt></ruby>人的游戏，但他们似乎恰恰忘了最关键的一点，真爱难道可以<ruby class='highlight-word' data-word='估价'>估价<rt>gūjià</rt></ruby>吗？如此相亲被<ruby class='highlight-word' data-word='辜负'>辜负<rt>gūfù</rt></ruby>的不只是爱情，更是一代人<ruby class='highlight-word' data-word='鲜活'>鲜活<rt>xiānhuó</rt></ruby>的人生啊！</p>
+                                    `
+                                },
+                                {
+                                    id: "u5-l3-s3", type: "vocabulary", title: "核心词汇与成语 (Từ vựng & Thành ngữ)", icon: "translate",
+                                    items: [
+                                        { word: "相亲", pinyin: "xiāng//qīn", type: "động từ", meaning_vi: "xem mắt", meaning_zh: "为寻找结婚对象，男女双方经人介绍见面。", usage: "去相亲 (đi xem mắt).", nuance: "Hoạt động quen thuộc trong văn hóa Á Đông.", examples: [{ zh: "大爷大妈们竟然是替子女相亲来的。", vi: "Các ông các bà hóa ra lại đến xem mắt thay cho con cái.", py: "Dàyé dàmā men jìngrán shì tì zǐnǚ xiāngqīn lái de." }] },
+                                        { word: "鄙视", pinyin: "bǐshì", type: "động từ", meaning_vi: "khinh bỉ, coi thường", meaning_zh: "轻视，看不起。", usage: "鄙视链 (chuỗi khinh bỉ).", nuance: "Thái độ coi thường sâu sắc.", examples: [{ zh: "媒体热议的相亲鄙视链。", vi: "Chuỗi khinh bỉ trong xem mắt mà truyền thông bàn tán sôi nổi.", py: "Méitǐ rèyì de xiāngqīn bǐshì liàn." }] },
+                                        { word: "链", pinyin: "liàn", type: "danh từ", meaning_vi: "chuỗi, xích", meaning_zh: "像链子一样环环相扣的东西。", usage: "鄙视链 (chuỗi khinh bỉ/phân cấp).", nuance: "Nghĩa bóng: hệ thống phân cấp đánh giá lẫn nhau.", examples: [{ zh: "在网上的中国式相亲鄙视链上……", vi: "Trên chuỗi khinh bỉ xem mắt kiểu Trung Quốc trên mạng...", py: "Zài wǎngshàng de Zhōngguó shì xiāngqīn bǐshì liàn shàng..." }] },
+                                        { word: "黑", pinyin: "hēi", type: "động từ", meaning_vi: "bôi đen, bôi nhọ", meaning_zh: "抹黑，丑化，用语言、文字等方式损害他人的形象。", usage: "被黑得惨不忍睹 (bị bôi nhọ đến thê thảm).", nuance: "Từ lóng mạng.", examples: [{ zh: "爱情被黑得惨不忍睹。", vi: "Tình yêu bị bôi nhọ đến mức thê thảm không nỡ nhìn.", py: "Àiqíng bèi hēi de cǎnbùrěndǔ." }] },
+                                        { word: "乍", pinyin: "zhà", type: "phó từ", meaning_vi: "mới, vừa mới (thoạt nhìn)", meaning_zh: "刚刚；起初。", usage: "乍一看 (thoạt nhìn, mới nhìn).", nuance: "Phản ứng/cảm giác đầu tiên.", examples: [{ zh: "乍一看简直无异于一场大型的展销会。", vi: "Thoạt nhìn quả thực không khác gì một hội chợ triển lãm quy mô lớn.", py: "Zhà yí kàn jiǎnzhí wúyìyú yì chǎng dàxíng de zhǎnxiāohuì." }] },
+                                        { word: "展销会", pinyin: "zhǎnxiāohuì", type: "danh từ", meaning_vi: "hội chợ triển lãm (và bán hàng)", meaning_zh: "以展览的方式进行销售的活动。", usage: "大型展销会 (hội chợ lớn).", nuance: "Mang tính thương mại, đông đúc.", examples: [{ zh: "乍一看简直无异于一场大型的展销会。", vi: "Thoạt nhìn quả thực không khác gì một hội chợ triển lãm quy mô lớn.", py: "Zhà yí kàn jiǎnzhí wúyìyú yì chǎng dàxíng de zhǎnxiāohuì." }] },
+                                        { word: "征婚", pinyin: "zhēng//hūn", type: "động từ", meaning_vi: "tuyển vợ/chồng", meaning_zh: "公开征求结婚对象。", usage: "征婚简历 (sơ yếu lý lịch tuyển bạn đời).", nuance: "Công khai tìm kiếm.", examples: [{ zh: "那地上一字排开的纸片便是征婚简历。", vi: "Những mẩu giấy xếp thành hàng ngang trên mặt đất kia chính là sơ yếu lý lịch tuyển bạn đời.", py: "Nà dìshàng yízì páikāi de zhǐpiàn biàn shì zhēnghūn jiǎnlì." }] },
+                                        { word: "醒目", pinyin: "xǐngmù", type: "tính từ", meaning_vi: "nổi bật, bắt mắt", meaning_zh: "（文字、图画等）形象明显，容易看清。", usage: "醒目的标题 (tiêu đề nổi bật).", nuance: "Thu hút sự chú ý của thị giác.", examples: [{ zh: "条件则醒目地用了大红的粗字体。", vi: "Các điều kiện thì được dùng phông chữ in đậm màu đỏ lớn một cách bắt mắt.", py: "Tiáojiàn zé xǐngmù de yòng le dà hóng de cū zìtǐ." }] },
+                                        { word: "抢眼", pinyin: "qiǎngyǎn", type: "tính từ", meaning_vi: "chói mắt, thu hút ánh nhìn", meaning_zh: "显眼；惹人注目。", usage: "十分抢眼 (vô cùng thu hút).", nuance: "Thu hút sự chú ý mạnh mẽ.", examples: [{ zh: "条件则醒目地用了大红的粗字体，十分抢眼。", vi: "Các điều kiện thì được dùng phông chữ đỏ đậm bắt mắt, vô cùng thu hút ánh nhìn.", py: "Tiáojiàn zé xǐngmù de yòng le dà hóng de cū zìtǐ, shífēn qiǎngyǎn." }] },
+                                        { word: "硬性", pinyin: "yìngxìng", type: "tính từ", meaning_vi: "cứng nhắc, bắt buộc", meaning_zh: "属性词。不能改变的，不能通融的。", usage: "硬性条件 (điều kiện cứng/bắt buộc).", nuance: "Không thể thương lượng.", examples: [{ zh: "被抽出一条条硬性条件。", vi: "Bị trích xuất ra từng điều kiện cứng nhắc.", py: "Bèi chōuchū yìtiáotiáo yìngxìng tiáojiàn." }] },
+                                        { word: "贩卖", pinyin: "fànmài", type: "động từ", meaning_vi: "buôn bán (mang tính tiêu cực)", meaning_zh: "买进货物后卖出，从差价中获取利润。", usage: "人口贩卖市场 (thị trường buôn bán người).", nuance: "Thường dùng cho buôn bán bất hợp pháp hoặc châm biếm.", examples: [{ zh: "这种待价而沽的商品式相亲被网友们开玩笑地称为“人口贩卖市场”。", vi: "Kiểu xem mắt sặc mùi hàng hóa chờ giá bán này bị dân mạng đùa gọi là 'thị trường buôn bán người'.", py: "Zhèzhǒng dàijià'érgū de shāngpǐn shì xiāngqīn bèi wǎngyǒumen kāiwánxiào de chēngwéi “rénkǒu fànmài shìchǎng”." }] },
+                                        { word: "滑稽", pinyin: "huájī", type: "tính từ", meaning_vi: "lố bịch, buồn cười", meaning_zh: "（言辞、举动或姿态）逗人发笑。", usage: "滑稽可笑 (buồn cười lố bịch).", nuance: "Mang tính hài hước pha chút mỉa mai.", examples: [{ zh: "让人不免觉得有几分滑稽可笑。", vi: "Khiến người ta không khỏi cảm thấy có phần lố bịch buồn cười.", py: "Ràng rén bùmiǎn juéde yǒu jǐ fēn huájī kěxiào." }] },
+                                        { word: "摸底", pinyin: "mōdǐ", type: "động từ", meaning_vi: "dò la, nắm rõ lai lịch", meaning_zh: "了解底细；探查内情。", usage: "互相摸底 (thăm dò lẫn nhau).", nuance: "Khảo sát bí mật, thăm dò thông tin.", examples: [{ zh: "看似闲聊、实则互相摸底。", vi: "Trông có vẻ như tán gẫu, thực chất là đang thăm dò lai lịch lẫn nhau.", py: "Kànsì xiánliáo, shízé hùxiāng mōdǐ." }] },
+                                        { word: "殆尽", pinyin: "dàijìn", type: "phó/động từ", meaning_vi: "sạch sành sanh, cạn kiệt", meaning_zh: "几乎全部完了。", usage: "消失殆尽 (tan biến sạch sẽ).", nuance: "Trang trọng, tiêu hao hoàn toàn.", examples: [{ zh: "时间和精力在城市的快节奏中消失殆尽。", vi: "Thời gian và sức lực đã tan biến cạn kiệt trong nhịp sống hối hả của thành phố.", py: "Shíjiān hé jīnglì zài chéngshì de kuàijiézòu zhōng xiāoshī dàijìn." }] },
+                                        { word: "适婚", pinyin: "shìhūn", type: "tính từ", meaning_vi: "đến tuổi kết hôn", meaning_zh: "（年龄和身心方面）适合结婚的。", usage: "适婚年龄 (độ tuổi thích hợp kết hôn).", nuance: "Thuật ngữ xã hội học.", examples: [{ zh: "担心他们错过适婚年龄。", vi: "Lo lắng chúng sẽ bỏ lỡ độ tuổi thích hợp để kết hôn.", py: "Dānxīn tāmen cuòguò shìhūn niánlíng." }] },
+                                        { word: "索性", pinyin: "suǒxìng", type: "phó từ", meaning_vi: "dứt khoát, dứt điểm", meaning_zh: "表示直截了当；干脆。", usage: "索性亲自出马 (dứt khoát tự mình ra tay).", nuance: "Sự quyết định thẳng thắn sau khi cân nhắc.", examples: [{ zh: "心急火燎，索性亲自出马也实属无奈。", vi: "Lòng nóng như lửa đốt, dứt khoát tự mình ra tay cũng thật sự là bất đắc dĩ.", py: "Xīnjí-huǒliǎo, suǒxìng qīnzì chūmǎ yě shíshǔ wúnài." }] },
+                                        { word: "出马", pinyin: "chūmǎ", type: "động từ", meaning_vi: "xuất tướng, ra tay, đích thân làm", meaning_zh: "指上阵作战；现多指出面做事。", usage: "亲自出马 (đích thân ra tay).", nuance: "Khẩu ngữ, mang tính chủ động giải quyết việc khó.", examples: [{ zh: "索性亲自出马也实属无奈。", vi: "Dứt khoát đích thân ra tay cũng thật sự là bất đắc dĩ.", py: "Suǒxìng qīnzì chūmǎ yě shíshǔ wúnài." }] },
+                                        { word: "质疑", pinyin: "zhìyí", type: "động từ", meaning_vi: "nghi ngờ, chất vấn", meaning_zh: "提出疑问。", usage: "受到质疑 (bị chất vấn).", nuance: "Nghi ngờ tính đúng đắn.", examples: [{ zh: "人们质疑最多的，不只是父母这种为子女相亲的方式……", vi: "Điều người ta chất vấn nhiều nhất, không chỉ là cách cha mẹ đi xem mắt thay con cái này...", py: "Rénmen zhìyí zuì duō de, bù zhǐshì fùmǔ zhèzhǒng wèi zǐnǚ xiāngqīn de fāngshì..." }] },
+                                        { word: "引爆", pinyin: "yǐnbào", type: "động từ", meaning_vi: "châm ngòi, kích nổ", meaning_zh: "用发火装置使爆炸物爆炸。", usage: "引爆舆论 (châm ngòi dư luận).", nuance: "Làm bùng nổ một sự việc/cảm xúc.", examples: [{ zh: "瞬间引爆了舆论场。", vi: "Trong chớp mắt đã châm ngòi làm bùng nổ dư luận.", py: "Shùnjiān yǐnbào le yúlùnchǎng." }] },
+                                        { word: "隔阂", pinyin: "géhé", type: "danh từ", meaning_vi: "sự xa cách, ngăn cách", meaning_zh: "彼此情意沟通的障碍；思想上的距离。", usage: "消除隔阂 (xóa bỏ sự ngăn cách).", nuance: "Sự xa cách về tâm lý, tình cảm.", examples: [{ zh: "北京人与外地人的隔阂、地域歧视等问题又被推上风口浪尖。", vi: "Sự ngăn cách giữa người Bắc Kinh và người ngoại tỉnh, vấn đề phân biệt vùng miền lại bị đẩy lên đầu sóng ngọn gió.", py: "Běijīngrén yǔ wàidìrén de géhé, dìyù qíshì děng wèntí yòu bèi tuī shàng fēngkǒu-làngjiān." }] },
+                                        { word: "一边倒", pinyin: "yìbiāndǎo", type: "tính từ/trạng từ", meaning_vi: "nghiêng hẳn về một phía", meaning_zh: "指立场、态度、观点完全倾向一方（不倾向另一方）。", usage: "舆论一边倒 (dư luận nghiêng hẳn về một phía).", nuance: "Thiếu sự đa chiều.", examples: [{ zh: "微博的评论里几乎一边倒地指责北京人。", vi: "Trong bình luận trên Weibo, dư luận gần như nghiêng hẳn về một phía chỉ trích người Bắc Kinh.", py: "Wēibó de pínglùn lǐ jīhū yìbiāndǎo de zhǐzé Běijīngrén." }] },
+                                        { word: "优越感", pinyin: "yōuyuègǎn", type: "danh từ", meaning_vi: "cảm giác thượng đẳng, ảo tưởng sức mạnh", meaning_zh: "自以为比别人优越的心理状态。", usage: "莫名其妙的优越感 (cảm giác thượng đẳng khó hiểu).", nuance: "Tiêu cực, tự cao tự đại.", examples: [{ zh: "北京人总有一种莫名其妙的优越感。", vi: "Người Bắc Kinh luôn có một loại cảm giác thượng đẳng vô cùng khó hiểu.", py: "Běijīngrén zǒng yǒu yìzhǒng mòmíngqímiào de yōuyuègǎn." }] },
+                                        { word: "苟同", pinyin: "gǒutóng", type: "động từ", meaning_vi: "mù quáng hùa theo, cẩu đồng", meaning_zh: "随便地同意。", usage: "不敢苟同 (không dám hùa theo / không thể đồng ý).", nuance: "Trang trọng, thường dùng ở dạng phủ định.", examples: [{ zh: "这种价值观我就真的不敢苟同了。", vi: "Giá trị quan kiểu này tôi thật sự không dám mù quáng hùa theo.", py: "Zhèzhǒng jiàzhíguān wǒ jiù zhēnde bùgǎn gǒutóng le." }] },
+                                        { word: "妖魔化", pinyin: "yāomóhuà", type: "động từ", meaning_vi: "tôn quỷ hóa, bôi nhọ ác ý", meaning_zh: "把事情看得比其本质更加恶劣、恐怖、更有杀伤力和毁灭性。", usage: "被妖魔化 (bị bôi nhọ tồi tệ).", nuance: "Biến ai đó thành ác quỷ trong mắt công chúng.", examples: [{ zh: "他们的择偶观被妖魔化。", vi: "Quan điểm chọn bạn đời của họ bị bôi nhọ một cách ác ý.", py: "Tāmen de zé'ǒuguān bèi yāomóhuà." }] },
+                                        { word: "背锅者", pinyin: "bèiguōzhě", type: "danh từ", meaning_vi: "người đổ vỏ, người gánh tội thay", meaning_zh: "指背黑锅的人。比喻在不知情的情况下代人受委屈。泛指受冤屈。", usage: "网络流行语.", nuance: "Oan uổng.", examples: [{ zh: "成为无奈的背锅者。", vi: "Trở thành người gánh tội thay một cách bất đắc dĩ.", py: "Chéngwéi wúnài de bèiguōzhě." }] },
+                                        { word: "攀高枝", pinyin: "pān gāozhī", type: "động từ", meaning_vi: "trèo cao, bám cành cao", meaning_zh: "指跟社会地位比自己高的人交朋友或结成亲戚。", usage: "Chỉ sự hám danh lợi trong hôn nhân/quan hệ.", nuance: "Tiêu cực, thực dụng.", examples: [{ zh: "一方面急功近利，希望攀高枝。", vi: "Một mặt thì hám cái lợi trước mắt, hy vọng trèo cao.", py: "Yì fāngmiàn jígōng-jìnlì, xīwàng pān gāozhī." }] },
+                                        { word: "辜负", pinyin: "gūfù", type: "động từ", meaning_vi: "phụ lòng, cô phụ", meaning_zh: "对不住（别人的好意、期望或帮助等）。", usage: "辜负爱情 (phụ lòng tình yêu).", nuance: "Sự phụ bạc đáng buồn.", examples: [{ zh: "如此相亲被辜负的不只是爱情。", vi: "Xem mắt như vậy thứ bị phụ bạc không chỉ là tình yêu.", py: "Rúcǐ xiāngqīn bèi gūfù de bù zhǐshì àiqíng." }] },
+                                        { word: "惨不忍睹", pinyin: "cǎnbùrěndǔ", type: "thành ngữ", meaning_vi: "thê thảm không nỡ nhìn", meaning_zh: "凄惨得让人不忍心看。", usage: "被黑得惨不忍睹 (bị bôi nhọ đến thê thảm không nỡ nhìn).", nuance: "Mức độ cực kỳ bi đát.", examples: [{ zh: "爱情被黑得惨不忍睹。", vi: "Tình yêu bị bôi nhọ đến thê thảm không nỡ nhìn.", py: "Àiqíng bèi hēi de cǎnbùrěndǔ." }] },
+                                        { word: "井然有序", pinyin: "jǐngrán-yǒuxù", type: "thành ngữ", meaning_vi: "ngăn nắp trật tự", meaning_zh: "有条理，有次序，整齐不乱。", usage: "排列得井然有序 (xếp hàng ngăn nắp trật tự).", nuance: "Gọn gàng quy củ.", examples: [{ zh: "每人面前的空地上摆一张纸片，整整齐齐，井然有序。", vi: "Khoảng trống trước mặt mỗi người đặt một mẩu giấy, ngay ngắn gọn gàng, ngăn nắp trật tự.", py: "Měi rén miànqián de kōngdì shàng bǎi yì zhāng zhǐpiàn, zhěngzhěng-qíqí, jǐngrán-yǒuxù." }] },
+                                        { word: "有血有肉", pinyin: "yǒuxuè-yǒuròu", type: "thành ngữ", meaning_vi: "có máu có thịt (sống động, chân thực)", meaning_zh: "比喻富有生命的活力和内容。", usage: "Làm định ngữ.", nuance: "Đầy sức sống, không phải cỗ máy hay dữ liệu vô hồn.", examples: [{ zh: "一个个有血有肉、有思想有灵魂的男孩女孩……", vi: "Từng chàng trai cô gái có máu có thịt, có tư tưởng có tâm hồn...", py: "Yígè-gè yǒuxuè-yǒuròu, yǒu sīxiǎng yǒu línghún de nánhái nǚhái..." }] },
+                                        { word: "评头论足", pinyin: "píngtóu-lùnzú", type: "thành ngữ", meaning_vi: "bình phẩm soi mói (từ đầu đến chân)", meaning_zh: "泛指对人对事随意发表评论，多方挑剔。", usage: "供众人评头论足 (để mọi người soi mói bình phẩm).", nuance: "Tiêu cực, đánh giá hời hợt bề ngoài.", examples: [{ zh: "躺在被太阳烤热的水泥地上，供众人评头论足。", vi: "Nằm trên nền xi măng bị mặt trời hun nóng, để mặc mọi người bình phẩm soi mói.", py: "Tǎng zài bèi tàiyáng kǎorè de shuǐní dì shàng, gōng zhòngrén píngtóu-lùnzú." }] },
+                                        { word: "待价而沽", pinyin: "dàijià'érgū", type: "thành ngữ", meaning_vi: "chờ được giá mới bán (đợi giá mà bán)", meaning_zh: "等待有高价钱才出售。比喻等待好的待遇、条件才肯应聘/结婚。", usage: "待价而沽的商品 (món hàng chờ được giá mới bán).", nuance: "Thực dụng, vật hóa con người.", examples: [{ zh: "这种待价而沽的商品式相亲……", vi: "Kiểu xem mắt sặc mùi hàng hóa đợi được giá mới bán này...", py: "Zhèzhǒng dàijià'érgū de shāngpǐn shì xiāngqīn..." }] },
+                                        { word: "揠苗助长", pinyin: "yàmiáo-zhùzhǎng", type: "thành ngữ", meaning_vi: "rút lúa non (dục tốc bất đạt)", meaning_zh: "把苗拔起来，帮助其成长。比喻违反事物的发展规律，急于求成，最后事与愿违。", usage: "Làm vị ngữ.", nuance: "Phê phán sự nóng vội làm hỏng việc.", examples: [{ zh: "心情如此迫切，简直有些揠苗助长、急功近利的意味了。", vi: "Tâm trạng bức thiết như vậy, quả thực có chút ý vị rút lúa non cho nhanh lớn, hám lợi trước mắt rồi.", py: "Xīnqíng rúcǐ pòqiè, jiǎnzhí yǒuxiē yàmiáo-zhùzhǎng, jígōng-jìnlì de yìwèi le." }] },
+                                        { word: "急功近利", pinyin: "jígōng-jìnlì", type: "thành ngữ", meaning_vi: "hám cái lợi trước mắt", meaning_zh: "指急于在短时间里获得成效和利益。", usage: "急功近利的心态 (tâm lý hám lợi trước mắt).", nuance: "Tầm nhìn hạn hẹp.", examples: [{ zh: "心情如此迫切，简直有些揠苗助长、急功近利的意味了。", vi: "Tâm trạng bức thiết như vậy, quả thực có chút ý vị rút lúa non cho nhanh lớn, hám cái lợi trước mắt rồi.", py: "Xīnqíng rúcǐ pòqiè, jiǎnzhí yǒuxiē yàmiáo-zhùzhǎng, jígōng-jìnlì de yìwèi le." }] },
+                                        { word: "心急火燎", pinyin: "xīnjí-huǒliǎo", type: "thành ngữ", meaning_vi: "lòng nóng như lửa đốt", meaning_zh: "形容心里非常焦急，像火烧一样。", usage: "Làm trạng ngữ hoặc vị ngữ.", nuance: "Cảm giác sốt ruột cực độ.", examples: [{ zh: "担心他们错过适婚年龄，心急火燎，索性亲自出马也实属无奈。", vi: "Lo lắng họ bỏ lỡ độ tuổi kết hôn, lòng nóng như lửa đốt, dứt khoát tự mình ra tay cũng thật sự là bất đắc dĩ.", py: "Dānxīn tāmen cuòguò shìhūn niánlíng, xīnjí-huǒliǎo, suǒxìng qīnzì chūmǎ yě shíshǔ wúnài." }] },
+                                        { word: "风口浪尖", pinyin: "fēngkǒu-làngjiān", type: "thành ngữ", meaning_vi: "đầu sóng ngọn gió", meaning_zh: "风浪最大的地方。比喻形势最紧张激烈的地方。", usage: "被推上风口浪尖 (bị đẩy lên đầu sóng ngọn gió).", nuance: "Trở thành tâm điểm tranh cãi/nguy hiểm.", examples: [{ zh: "地域歧视等问题又被推上风口浪尖。", vi: "Vấn đề phân biệt vùng miền lại bị đẩy lên đầu sóng ngọn gió.", py: "Dìyù qíshì děng wèntí yòu bèi tuī shàng fēngkǒu-làngjiān." }] },
+                                        { word: "哭笑不得", pinyin: "kūxiào-bùdé", type: "thành ngữ", meaning_vi: "dở khóc dở cười", meaning_zh: "哭也不是，笑也不是，形容处境尴尬，不知如何是好。", usage: "令人哭笑不得 (khiến người ta dở khóc dở cười).", nuance: "Bất đắc dĩ trước sự vô lý/hài hước.", examples: [{ zh: "大爷大妈们的迷信心理令网友们哭笑不得。", vi: "Tâm lý mê tín của các ông các bà khiến dân mạng dở khóc dở cười.", py: "Dàyé dàmā men de míxìn xīnlǐ lìng wǎngyǒumen kūxiào-bùdé." }] }
+                                    ]
+                                },
+                                {
+                                    id: "u5-l3-s4", type: "grammar", title: "语法点解析 (Ngữ pháp)", icon: "brackets-curly",
+                                    items: [
+                                        { structure: "乍一看……", explanation: "Thoạt nhìn..., mới nhìn qua thì... (nhấn mạnh cảm giác ở cái nhìn đầu tiên, chưa quan sát kỹ).", examples: [{ zh: "一字排开的大爷大妈，乍一看简直无异于一场大型的展销会。", vi: "Các ông các bà xếp thành hàng ngang, thoạt nhìn quả thực không khác gì một buổi hội chợ triển lãm quy mô lớn.", py: "Yízì páikāi de dàyé dàmā, zhà yí kàn jiǎnzhí wúyìyú yì chǎng dàxíng de zhǎnxiāohuì." }] },
+                                        { structure: "无非(是)……", explanation: "Phó từ: Chẳng qua là..., Không ngoài việc... (Chỉ giới hạn ở mức độ đó, đánh giá sự việc không có gì to tát/phức tạp).", examples: [{ zh: "那地上一字排开的纸片便是征婚简历，无非列了几行个人介绍。", vi: "Những mẩu giấy xếp hàng trên đất đó chính là lý lịch tuyển bạn đời, chẳng qua cũng chỉ liệt kê vài dòng giới thiệu bản thân.", py: "Nà dìshàng yízì páikāi de zhǐpiàn biàn shì zhēnghūn jiǎnlì, wúfēi liè le jǐ háng gèrén jièshào." }] },
+                                        { structure: "不由得", explanation: "Phó từ: Bất giác, không cầm được, không kìm được (hành động xảy ra trong vô thức do tác động bên ngoài).", examples: [{ zh: "让人不免觉得有几分滑稽可笑，我不由得冲旁边的大爷一乐。", vi: "Khiến người ta không khỏi cảm thấy có phần lố bịch buồn cười, tôi không kìm được bèn bật cười với ông bác bên cạnh.", py: "Ràng rén bùmiǎn juéde yǒu jǐ fēn huájī kěxiào, wǒ bùyóude chòng pángbiān de dàyé yí lè." }] },
+                                        { structure: "看似……实则……", explanation: "Cấu trúc tương phản: Trông có vẻ như... thực chất lại là... (Nhấn mạnh bản chất trái ngược với vẻ bề ngoài).", examples: [{ zh: "大爷大妈们通过看似闲聊、实则互相摸底的方式，就想为子女找到另一半。", vi: "Các ông bà thông qua cách thức trông có vẻ như tán gẫu, thực chất lại là thăm dò lai lịch lẫn nhau, để tìm kiếm nửa kia cho con cái.", py: "Dàyé dàmā men tōngguò kànsì xiánliáo, shízé hùxiāng mōdǐ de fāngshì, jiù xiǎng wèi zǐnǚ zhǎodào lìng yíbàn." }] },
+                                        { structure: "眼见(着)", explanation: "Trơ mắt nhìn..., tận mắt thấy... (Thường dùng để nhấn mạnh việc chứng kiến một tình huống xảy ra nhanh hoặc khiến người ta sốt ruột).", examples: [{ zh: "身为父母，眼见着子女们忙于事业，心急火燎，索性亲自出马也实属无奈。", vi: "Làm cha mẹ, tận mắt thấy con cái bận rộn sự nghiệp, lòng nóng như lửa đốt, dứt khoát tự mình ra tay cũng thật là bất đắc dĩ.", py: "Shēnwéi fùmǔ, yǎnjiànzhe zǐnǚ men mángyú shìyè, xīnjí-huǒliǎo, suǒxìng qīnzì chūmǎ yě shíshǔ wúnài." }] }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        };
+
+        const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+        // --- CUSTOM HOOK: LocalStorage ---
+        function useLocalStorage(key, initialValue) {
+            const [storedValue, setStoredValue] = useState(() => {
+                try {
+                    const item = window.localStorage.getItem(key);
+                    return item ? JSON.parse(item) : initialValue;
+                } catch (error) { return initialValue; }
+            });
+            const setValue = value => {
+                try {
+                    const valueToStore = value instanceof Function ? value(storedValue) : value;
+                    setStoredValue(valueToStore);
+                    window.localStorage.setItem(key, JSON.stringify(valueToStore));
+                } catch (error) { console.error(error); }
+            };
+            return [storedValue, setValue];
+        }
+
+        // --- HELPER: Flatten Vocabulary ---
+        const getAllVocab = () => {
+            let all = [];
+            database.units.forEach(u => u.lessons.forEach(l => l.sections.forEach(s => {
+                if (s.type === 'vocabulary') s.items.forEach(item => all.push({ ...item, unitTitle: u.title, lessonTitle: l.title }));
+            })));
+            return all;
+        };
+        const globalVocab = getAllVocab();
+
+        // --- UI COMPONENTS ---
+        const Icon = ({ name, className }) => <i className={`ph ph-${name} ${className || ''}`}></i>;
+
+        const WordCard = ({ item, mode, isSaved, onToggleSave }) => {
+            const toggleReveal = (e) => {
+                if (mode === 'review') e.currentTarget.classList.toggle('revealed');
+            };
+
+            return (
+                <div className="bg-white border border-teal-100 shadow-sm rounded-xl p-6 hover:shadow-md transition-all relative overflow-hidden group">
+                    <div className="flex flex-col md:flex-row gap-6">
+                        {/* Cột trái: Từ vựng */}
+                        <div className="w-full md:w-1/3 shrink-0 relative">
+                            {/* Nút thả tim (Bookmark) */}
+                            <button 
+                                onClick={() => onToggleSave(item.word)} 
+                                className={`absolute right-0 top-0 p-2 rounded-full transition-colors ${isSaved ? 'text-red-500 bg-red-50 hover:bg-red-100' : 'text-ink-400 hover:bg-ink-100 hover:text-red-400'}`}
+                                title={isSaved ? "Bỏ lưu từ này" : "Lưu vào sổ tay"}
+                            >
+                                <Icon name="heart" className={`text-xl ${isSaved ? 'weight-fill' : ''}`} />
+                            </button>
+
+                            <div className="flex items-baseline gap-3 mb-2 pr-10">
+                                <h3 className="text-4xl font-bold font-zh text-ink-900 tracking-wide">{item.word}</h3>
+                            </div>
+                            <span className={`text-xl text-teal-600 font-medium block mb-3 blur-reveal`} onClick={toggleReveal}>{item.pinyin}</span>
+                            
+                            <span className="inline-block px-2.5 py-1 bg-ink-50 text-ink-600 rounded text-xs font-semibold mb-3 border border-ink-200">{item.type}</span>
+                            <p className={`text-[1.05rem] font-medium text-ink-800 mb-2 blur-reveal`} onClick={toggleReveal}>{item.meaning_vi}</p>
+                            <p className="text-sm text-ink-600 font-zh leading-relaxed bg-ink-50 p-2 rounded">{item.meaning_zh}</p>
+                        </div>
+                        
+                        {/* Cột phải: Ngữ cảnh */}
+                        <div className="w-full md:w-2/3">
+                            <div className="bg-teal-50 rounded-lg p-4 mb-4 border border-teal-100/50">
+                                <h4 className="text-xs font-bold text-teal-700 uppercase mb-2 flex items-center"><Icon name="info" className="mr-1" /> 语境用法</h4>
+                                <p className="text-sm text-ink-700 mb-1"><span className="font-semibold">Cách dùng:</span> {item.usage}</p>
+                                <p className="text-sm text-ink-700"><span className="font-semibold text-teal-700">Sắc thái:</span> {item.nuance}</p>
+                            </div>
+                            <div>
+                                <h4 className="text-xs font-bold text-ink-400 uppercase mb-3 flex items-center"><Icon name="chat-circle-text" className="mr-1" /> 例句</h4>
+                                <ul className="space-y-4">
+                                    {item.examples.map((ex, idx) => (
+                                        <li key={idx} className="pl-3 border-l-2 border-teal-300">
+                                            <p className="font-zh text-ink-900 text-lg mb-1">
+                                                {ex.zh}
+                                            </p>
+                                            <p className={`text-sm text-teal-700 font-medium mb-0.5 blur-reveal`} onClick={toggleReveal}>{ex.py}</p>
+                                            <p className={`text-sm text-ink-600 italic blur-reveal`} onClick={toggleReveal}>{ex.vi}</p>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const SectionView = ({ section, mode, onSearchRequest, savedWords, toggleSavedWord }) => {
+            useEffect(() => {
+                document.querySelectorAll('.blur-reveal.revealed').forEach(el => el.classList.remove('revealed'));
+            }, [mode, section.id]);
+
+            const containerRef = useRef(null);
+            useEffect(() => {
+                if (section.type === 'text' && containerRef.current) {
+                    const handleWordClick = (e) => {
+                        const target = e.target.closest('.highlight-word');
+                        if (target && onSearchRequest) onSearchRequest(target.getAttribute('data-word'));
+                    };
+                    containerRef.current.addEventListener('click', handleWordClick);
+                    return () => { if(containerRef.current) containerRef.current.removeEventListener('click', handleWordClick); }
+                }
+            }, [section.id, onSearchRequest]);
+
+            if (section.type === 'pre-reading') {
+                return (
+                    <div className="max-w-3xl mx-auto">
+                        <div className="bg-white p-8 md:p-12 rounded-2xl shadow-sm border border-ink-200">
+                            <h2 className="text-2xl font-bold text-ink-900 flex items-center mb-6 pb-4 border-b border-ink-100 font-zh"><Icon name={section.icon} className="text-amber-500 mr-3 weight-fill" /> {section.title}</h2>
+                            <div className="space-y-4">
+                                {section.content.map((q, idx) => (
+                                    <div key={idx} className="flex gap-4 p-4 rounded-xl bg-ink-50 hover:bg-teal-50 transition-colors border border-transparent hover:border-teal-100">
+                                        <div className="text-teal-500 font-bold text-xl mt-0.5">Q.</div>
+                                        <p className="font-zh text-lg text-ink-800 leading-relaxed">{q}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (section.type === 'text') {
+                return (
+                    <div className="max-w-3xl mx-auto" ref={containerRef}>
+                        <div className="bg-white p-8 md:p-12 rounded-2xl shadow-sm border border-ink-200 text-content relative">
+                            <div dangerouslySetInnerHTML={{ __html: section.content }} />
+                        </div>
+                    </div>
+                );
+            }
+
+            if (section.type === 'vocabulary') {
+                return (
+                    <div className="max-w-4xl mx-auto">
+                        <div className="flex items-center justify-between mb-8 pb-4 border-b border-ink-200">
+                            <h2 className="text-2xl font-bold text-ink-900 flex items-center"><Icon name={section.icon} className="text-teal-600 mr-3 weight-fill" /> {section.title}</h2>
+                        </div>
+                        <div className="space-y-6">
+                            {section.items.map((item, idx) => (
+                                <WordCard key={idx} item={item} mode={mode} isSaved={savedWords.includes(item.word)} onToggleSave={toggleSavedWord} />
+                            ))}
+                        </div>
+                    </div>
+                );
+            }
+
+            if (section.type === 'grammar') {
+                return (
+                    <div className="max-w-4xl mx-auto">
+                        <div className="mb-8 pb-4 border-b border-ink-200">
+                            <h2 className="text-2xl font-bold text-ink-900 flex items-center"><Icon name={section.icon} className="text-teal-600 mr-3 weight-fill" /> {section.title}</h2>
+                        </div>
+                        <div className="space-y-6">
+                            {section.items.map((item, idx) => (
+                                <div key={idx} className="bg-white border border-ink-200 shadow-sm rounded-xl p-6">
+                                    <h3 className="text-xl font-bold text-teal-700 mb-3 font-zh">{item.structure}</h3>
+                                    <p className="text-ink-700 mb-5 leading-relaxed bg-surface p-4 rounded-lg border border-ink-100">{item.explanation}</p>
+                                    <div className="space-y-4 pl-4 border-l-2 border-teal-300">
+                                        {item.examples.map((ex, i) => (
+                                            <div key={i}>
+                                                <p className="font-zh font-medium text-ink-900 text-[1.05rem] mb-1">{ex.zh}</p>
+                                                <p className={`text-sm text-teal-600 font-medium mb-0.5 blur-reveal`} onClick={(e)=>{if(mode==='review')e.currentTarget.classList.toggle('revealed')}}>{ex.py}</p>
+                                                <p className={`text-sm text-ink-600 blur-reveal`} onClick={(e)=>{if(mode==='review')e.currentTarget.classList.toggle('revealed')}}>{ex.vi}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                );
+            }
+            return null;
+        };
+
+        // --- QUIZ COMPONENT (25 QUESTIONS) ---
+        const QuizModal = ({ onClose, vocabData, updateStats }) => {
+            const [questions, setQuestions] = useState([]);
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [score, setScore] = useState(0);
+            const [answeredState, setAnsweredState] = useState(null);
+            
+            useEffect(() => {
+                if (vocabData.length < 10) { alert("Cần ít nhất 10 từ vựng để tạo bài kiểm tra tự động."); onClose(); return; }
+                
+                // Shuffle data to pick random words
+                const shuffledVocab = [...vocabData].sort(() => 0.5 - Math.random());
+                const generatedQuestions = [];
+
+                // 1. Generate 10 Câu trắc nghiệm nghĩa (Meaning)
+                for (let i = 0; i < 10 && i < shuffledVocab.length; i++) {
+                    const vocab = shuffledVocab[i];
+                    const wrongOpts = vocabData.filter(v => v.word !== vocab.word).sort(() => 0.5 - Math.random()).slice(0, 3);
+                    const options = [vocab.meaning_vi, ...wrongOpts.map(v => v.meaning_vi)].sort(() => 0.5 - Math.random());
+                    
+                    generatedQuestions.push({
+                        vocab, type: 'meaning', category: 'Trắc nghiệm nghĩa',
+                        text: `Nghĩa của từ <strong class="text-teal-700 font-zh mx-1 text-xl">${vocab.word}</strong> là gì?`,
+                        options: options,
+                        answerIdx: options.indexOf(vocab.meaning_vi)
+                    });
+                }
+
+                // 2. Generate 10 Câu điền từ (Fill in the blank)
+                const fillVocab = [...vocabData].sort(() => 0.5 - Math.random());
+                for (let i = 0; i < 10 && i < fillVocab.length; i++) {
+                    const vocab = fillVocab[i];
+                    if(!vocab.examples || vocab.examples.length === 0) continue;
+                    
+                    const exampleSentence = vocab.examples[0].zh;
+                    if(!exampleSentence.includes(vocab.word)) continue;
+
+                    const blanked = exampleSentence.replace(vocab.word, " _____ ");
+                    const wrongOpts = vocabData.filter(v => v.word !== vocab.word).sort(() => 0.5 - Math.random()).slice(0, 3);
+                    const options = [vocab.word, ...wrongOpts.map(v => v.word)].sort(() => 0.5 - Math.random());
+
+                    generatedQuestions.push({
+                        vocab, type: 'fill', category: 'Điền từ vào chỗ trống',
+                        text: `Chọn từ thích hợp điền vào chỗ trống:<br><span class="font-zh text-lg block mt-3 p-3 bg-ink-50 rounded border border-ink-200">${blanked}</span>`,
+                        options: options,
+                        answerIdx: options.indexOf(vocab.word)
+                    });
+                }
+
+                // 3. Generate 5 Câu phân biệt từ (Differentiation / Synonym check)
+                const diffVocab = [...vocabData].sort(() => 0.5 - Math.random());
+                for (let i = 0; i < 5 && i < diffVocab.length; i++) {
+                    const vocab = diffVocab[i];
+                    const wrongOpts = vocabData.filter(v => v.word !== vocab.word).sort(() => 0.5 - Math.random()).slice(0, 3);
+                    const options = [vocab.pinyin, ...wrongOpts.map(v => v.pinyin)].sort(() => 0.5 - Math.random());
+
+                    generatedQuestions.push({
+                        vocab, type: 'diff', category: 'Phân biệt cách đọc / Phiên âm',
+                        text: `Phiên âm chính xác của từ <strong class="text-teal-700 font-zh mx-1 text-xl">${vocab.word}</strong> (${vocab.meaning_vi}) là gì?`,
+                        options: options,
+                        answerIdx: options.indexOf(vocab.pinyin)
+                    });
+                }
+
+                setQuestions(generatedQuestions);
+            }, [vocabData, onClose]);
+
+            const handleAnswer = (idx) => {
+                if (answeredState) return;
+                const isCorrect = idx === questions[currentIndex].answerIdx;
+                setAnsweredState({ selectedIdx: idx, isCorrect });
+                if (isCorrect) setScore(s => s + 1);
+            };
+
+            const handleNext = () => {
+                if (currentIndex === questions.length - 1) {
+                    updateStats(score + (answeredState.isCorrect ? 1 : 0), questions.length);
+                }
+                setAnsweredState(null);
+                setCurrentIndex(i => i + 1);
+            };
+
+            if (questions.length === 0) return null;
+            const isFinished = currentIndex >= questions.length;
+
+            return (
+                <div className="fixed inset-0 bg-ink-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                        <div className="h-16 px-6 bg-teal-50 border-b border-teal-100 flex items-center justify-between shrink-0">
+                            <h2 className="font-bold text-teal-800 text-lg flex items-center"><Icon name="pencil-simple" className="mr-2" /> Luyện tập HSK Tổng hợp (25 Câu)</h2>
+                            <button onClick={onClose} className="text-ink-400 hover:text-ink-800"><Icon name="x" className="text-xl weight-bold" /></button>
+                        </div>
+                        <div className="p-6 md:p-8 flex-1 overflow-y-auto">
+                            {isFinished ? (
+                                <div className="text-center py-10">
+                                    <Icon name="trophy" className="text-6xl text-amber-400 mb-4 weight-fill mx-auto" />
+                                    <h2 className="text-2xl font-bold text-ink-900 mb-2">Hoàn thành xuất sắc!</h2>
+                                    <p className="text-lg text-ink-600 mb-8">Điểm của bạn: <strong className="text-teal-600 text-2xl">{score}/{questions.length}</strong></p>
+                                    <button onClick={onClose} className="px-6 py-3 bg-teal-600 text-white rounded-xl font-medium hover:bg-teal-700 transition-colors">Đóng cửa sổ</button>
+                                </div>
+                            ) : (
+                                <div>
+                                    <div className="w-full bg-ink-100 rounded-full h-2 mb-2"><div className="bg-teal-500 h-2 rounded-full transition-all duration-300" style={{width: `${(currentIndex / questions.length) * 100}%`}}></div></div>
+                                    <div className="flex justify-between items-center mb-6">
+                                        <p className="text-xs font-bold text-ink-400 uppercase tracking-wide">Câu hỏi {currentIndex + 1} / {questions.length}</p>
+                                        <span className="text-xs font-bold text-teal-600 bg-teal-50 px-2 py-1 rounded border border-teal-100">{questions[currentIndex].category}</span>
+                                    </div>
+                                    <h3 className="text-xl text-ink-900 mb-8 leading-relaxed" dangerouslySetInnerHTML={{__html: questions[currentIndex].text}}></h3>
+                                    <div className="space-y-3">
+                                        {questions[currentIndex].options.map((opt, idx) => {
+                                            let btnClass = "w-full text-left p-4 rounded-xl border-2 font-medium transition-all ";
+                                            if (!answeredState) btnClass += "border-ink-100 hover:border-teal-500 hover:bg-teal-50 text-ink-700";
+                                            else {
+                                                if (idx === questions[currentIndex].answerIdx) btnClass += "border-green-500 bg-green-50 text-green-700";
+                                                else if (idx === answeredState.selectedIdx) btnClass += "border-red-500 bg-red-50 text-red-700";
+                                                else btnClass += "border-ink-100 text-ink-400 opacity-50";
+                                            }
+                                            return <button key={idx} disabled={!!answeredState} onClick={() => handleAnswer(idx)} className={btnClass}><span className={questions[currentIndex].type === 'fill' ? 'font-zh text-lg' : ''}>{opt}</span></button>
+                                        })}
+                                    </div>
+                                    {answeredState && (
+                                        <div className="mt-8 flex justify-end">
+                                            <button onClick={handleNext} className="px-6 py-3 bg-ink-900 text-white rounded-xl font-medium hover:bg-ink-800 transition-colors flex items-center">{currentIndex === questions.length - 1 ? 'Xem kết quả' : 'Tiếp theo'} <Icon name="arrow-right" className="ml-2" /></button>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // --- MAIN APP ---
+        const App = () => {
+            const [sidebarOpen, setSidebarOpen] = useState(false);
+            const [activeSectionId, setActiveSectionId] = useState(database.units[0].lessons[0].sections[0].id);
+            const [learningMode, setLearningMode] = useState('reading');
+            const [searchQuery, setSearchQuery] = useState('');
+            const [quizOpen, setQuizOpen] = useState(false);
+            const [viewingSaved, setViewingSaved] = useState(false);
+
+            // Local Storage States
+            const [savedWords, setSavedWords] = useLocalStorage('hsk_saved_words', []);
+            const [userStats, setUserStats] = useLocalStorage('hsk_user_stats', { testsTaken: 0, totalScore: 0 });
+
+            const toggleSavedWord = useCallback((word) => {
+                setSavedWords(prev => prev.includes(word) ? prev.filter(w => w !== word) : [...prev, word]);
+            }, [setSavedWords]);
+
+            const handleQuizFinish = (score, total) => {
+                setUserStats(prev => ({ testsTaken: prev.testsTaken + 1, totalScore: prev.totalScore + score }));
+            };
+
+            // Derivations
+            const searchResults = useMemo(() => {
+                if (!searchQuery.trim()) return [];
+                const q = searchQuery.toLowerCase().trim();
+                return globalVocab.filter(item => item.word.includes(q) || item.pinyin.toLowerCase().includes(q) || item.meaning_vi.toLowerCase().includes(q));
+            }, [searchQuery]);
+
+            const savedVocabObjects = useMemo(() => globalVocab.filter(v => savedWords.includes(v.word)), [savedWords]);
+
+            let activeSection = null, activeLesson = null, activeUnit = null;
+            database.units.forEach(unit => unit.lessons.forEach(lesson => lesson.sections.forEach(sec => {
+                if (sec.id === activeSectionId) { activeSection = sec; activeLesson = lesson; activeUnit = unit; }
+            })));
+
+            const handleNavClick = (secId) => { setActiveSectionId(secId); setSearchQuery(''); setViewingSaved(false); setSidebarOpen(false); };
+
+            return (
+                <div className={`flex h-screen bg-surface mode-${learningMode}`}>
+                    {sidebarOpen && <div className="fixed inset-0 bg-ink-900/50 z-20 lg:hidden backdrop-blur-sm" onClick={() => setSidebarOpen(false)}></div>}
+
+                    {/* SIDEBAR */}
+                    <aside className={`fixed lg:static inset-y-0 left-0 w-80 bg-white border-r border-ink-200 z-30 transform transition-transform duration-300 flex flex-col shadow-[4px_0_24px_rgba(0,0,0,0.02)] ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+                        <div className="h-16 flex items-center justify-between px-6 border-b border-ink-100 shrink-0 bg-white">
+                            <div className="flex items-center"><Icon name="book-bookmark" className="text-teal-600 text-2xl mr-3 weight-fill" /><h1 className="font-bold text-ink-900 text-lg tracking-tight">顶石中文</h1></div>
+                        </div>
+
+                        <div className="p-4 border-b border-ink-100 bg-ink-50 shrink-0">
+                            <div className="relative">
+                                <Icon name="magnifying-glass" className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
+                                <input type="text" value={searchQuery} onChange={(e) => {setSearchQuery(e.target.value); setViewingSaved(false);}} placeholder="Tra cứu từ vựng..." className="w-full pl-9 pr-8 py-2.5 bg-white border border-ink-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all text-ink-900 shadow-sm" />
+                                {searchQuery && <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700"><Icon name="x-circle" className="text-lg weight-fill" /></button>}
+                            </div>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto py-4">
+                            {database.units.map(unit => (
+                                <div key={unit.id} className="mb-6">
+                                    <div className="px-6 mb-3 text-xs font-bold text-ink-400 uppercase tracking-wider">{unit.title}</div>
+                                    {unit.lessons.map(lesson => (
+                                        <div key={lesson.id} className="mb-4">
+                                            <div className="px-6 py-2 flex items-start gap-2"><Icon name="folder-open" className="text-ink-400 mt-0.5 text-lg shrink-0 weight-fill" /><h3 className="font-bold text-ink-800 text-sm leading-tight font-zh">{lesson.title}</h3></div>
+                                            <ul className="mt-1 space-y-0.5 relative before:absolute before:left-[1.8rem] before:top-0 before:bottom-0 before:w-px before:bg-ink-100">
+                                                {lesson.sections.map(section => (
+                                                    <li key={section.id} className="relative">
+                                                        <button onClick={() => handleNavClick(section.id)} className={`w-full flex items-center pl-12 pr-6 py-2.5 text-sm transition-all relative ${activeSectionId === section.id && !searchQuery && !viewingSaved ? 'bg-teal-50 text-teal-700 font-semibold' : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900'}`}>
+                                                            {activeSectionId === section.id && !searchQuery && !viewingSaved && <div className="absolute left-[1.8rem] top-0 bottom-0 w-0.5 bg-teal-500 z-10"></div>}
+                                                            <Icon name={section.icon} className={`text-base mr-3 ${activeSectionId === section.id && !searchQuery && !viewingSaved ? 'text-teal-600 weight-fill' : 'text-ink-400'}`} />
+                                                            <span className="truncate">{section.title}</span>
+                                                        </button>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Gamification & Personalization Bottom Bar */}
+                        <div className="p-4 border-t border-ink-200 bg-ink-50 shrink-0 space-y-3">
+                            <button onClick={() => {setViewingSaved(true); setSearchQuery(''); setActiveSectionId(null); setSidebarOpen(false);}} className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl border transition-colors ${viewingSaved ? 'bg-red-50 border-red-200 text-red-700' : 'bg-white border-ink-200 text-ink-700 hover:border-red-200 hover:text-red-600'}`}>
+                                <div className="flex items-center text-sm font-medium"><Icon name="heart" className="mr-2 text-lg weight-fill text-red-400" /> Sổ tay từ vựng</div>
+                                <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full font-bold">{savedWords.length}</span>
+                            </button>
+                            <div className="flex items-center justify-between px-2 text-xs text-ink-500">
+                                <span><Icon name="medal" className="mr-1 text-amber-500 weight-fill" /> Test: {userStats.testsTaken}</span>
+                                <span>Điểm: {userStats.totalScore}</span>
+                            </div>
+                        </div>
+                    </aside>
+
+                    {/* MAIN CONTENT AREA */}
+                    <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative bg-surface">
+                        <header className="h-16 bg-white border-b border-ink-200 flex items-center justify-between px-4 lg:px-8 shrink-0 shadow-sm z-10">
+                            <div className="flex items-center">
+                                <button className="lg:hidden p-2 -ml-2 mr-2 text-ink-600 rounded-md hover:bg-ink-100" onClick={() => setSidebarOpen(true)}><Icon name="list" className="text-2xl" /></button>
+                                {searchQuery ? (
+                                    <div className="text-sm font-medium text-teal-700 flex items-center bg-teal-50 px-3 py-1.5 rounded-md border border-teal-100"><Icon name="magnifying-glass" className="mr-2" /> Kết quả tìm kiếm</div>
+                                ) : viewingSaved ? (
+                                    <div className="text-sm font-medium text-red-700 flex items-center bg-red-50 px-3 py-1.5 rounded-md border border-red-100"><Icon name="heart" className="mr-2 weight-fill" /> Sổ tay của tôi</div>
+                                ) : (
+                                    <div className="hidden sm:flex items-center text-sm text-ink-500 bg-ink-50 px-3 py-1.5 rounded-md border border-ink-100">
+                                        <span className="truncate max-w-[150px] font-medium">{activeUnit?.title.split(' ')[0]}</span><Icon name="caret-right" className="mx-2 text-xs text-ink-400" /><span className="truncate max-w-[200px] text-ink-700 font-zh">{activeLesson?.title.split('：')[0]}</span>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="flex gap-2">
+                                <div className="flex bg-ink-100/80 p-1 rounded-lg border border-ink-200">
+                                    <button onClick={() => setLearningMode('reading')} className={`px-3 lg:px-4 py-1.5 text-xs lg:text-sm font-medium rounded-md transition-all flex items-center ${learningMode === 'reading' ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-700'}`}>Đọc</button>
+                                    <button onClick={() => setLearningMode('learning')} className={`px-3 lg:px-4 py-1.5 text-xs lg:text-sm font-medium rounded-md transition-all flex items-center ${learningMode === 'learning' ? 'bg-white text-teal-700 shadow-sm border-teal-100' : 'text-ink-500 hover:text-ink-700'}`}>Học</button>
+                                    <button onClick={() => setLearningMode('review')} className={`px-3 lg:px-4 py-1.5 text-xs lg:text-sm font-medium rounded-md transition-all flex items-center ${learningMode === 'review' ? 'bg-white text-amber-600 shadow-sm border-amber-100' : 'text-ink-500 hover:text-ink-700'}`}>Ôn tập</button>
+                                </div>
+                                <button onClick={() => setQuizOpen(true)} className="hidden lg:flex px-4 py-1.5 bg-teal-600 text-white text-sm font-medium rounded-lg hover:bg-teal-700 transition-colors items-center shadow-sm">
+                                    <Icon name="pencil-simple" className="mr-2 text-base" /> Kiểm tra HSK
+                                </button>
+                            </div>
+                        </header>
+
+                        <div className="flex-1 overflow-y-auto p-4 md:p-8 lg:p-12 pb-32">
+                            {searchQuery ? (
+                                <div className="max-w-4xl mx-auto">
+                                    <h2 className="text-xl font-bold text-ink-900 mb-6 pb-4 border-b border-ink-200">Tìm thấy <span className="text-teal-600">{searchResults.length}</span> kết quả cho "{searchQuery}"</h2>
+                                    {searchResults.length > 0 ? (
+                                        <div className="space-y-6">{searchResults.map((item, idx) => <WordCard key={idx} item={item} mode={learningMode} isSaved={savedWords.includes(item.word)} onToggleSave={toggleSavedWord} />)}</div>
+                                    ) : (<div className="text-center py-20 text-ink-400"><Icon name="ghost" className="text-6xl mb-4 weight-fill opacity-50 mx-auto" /><p className="text-lg">Không tìm thấy từ vựng.</p></div>)}
+                                </div>
+                            ) : viewingSaved ? (
+                                <div className="max-w-4xl mx-auto">
+                                    <h2 className="text-xl font-bold text-ink-900 mb-6 pb-4 border-b border-ink-200 flex items-center"><Icon name="heart" className="text-red-500 mr-2 weight-fill" /> Từ vựng đã lưu ({savedVocabObjects.length})</h2>
+                                    {savedVocabObjects.length > 0 ? (
+                                        <div className="space-y-6">{savedVocabObjects.map((item, idx) => <WordCard key={idx} item={item} mode={learningMode} isSaved={true} onToggleSave={toggleSavedWord} />)}</div>
+                                    ) : (<div className="text-center py-20 text-ink-400"><Icon name="bookmark-simple" className="text-6xl mb-4 weight-light opacity-50 mx-auto" /><p className="text-lg">Bạn chưa lưu từ vựng nào.</p></div>)}
+                                </div>
+                            ) : (
+                                activeSection ? (
+                                    <SectionView section={activeSection} mode={learningMode} onSearchRequest={setSearchQuery} savedWords={savedWords} toggleSavedWord={toggleSavedWord} />
+                                ) : (<div className="h-full flex items-center justify-center text-ink-400">Chọn một mục từ menu</div>)
+                            )}
+                        </div>
+                    </main>
+
+                    {quizOpen && <QuizModal vocabData={globalVocab} onClose={() => setQuizOpen(false)} updateStats={handleQuizFinish} />}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
